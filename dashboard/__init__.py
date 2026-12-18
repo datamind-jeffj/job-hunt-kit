@@ -1,0 +1,1 @@
+"""Static dashboard generator package."""

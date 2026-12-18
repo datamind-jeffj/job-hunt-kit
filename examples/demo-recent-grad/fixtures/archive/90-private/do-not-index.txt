@@ -1,0 +1,2 @@
+PLACEHOLDER private file. The indexer must skip this folder.
+A real user might keep an ID scan here. This demo file has no personal data.

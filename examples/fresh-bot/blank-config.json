@@ -1,0 +1,31 @@
+{
+  "full_name": "Casey Nguyen",
+  "city": "Boise",
+  "state": "ID",
+  "timezone": "America/Boise",
+  "phone": "208-555-0142",
+  "linkedin_url": "https://linkedin.example/in/casey-nguyen",
+  "portfolio_url": "https://portfolio.example/casey-nguyen",
+  "primary_email": "casey.nguyen@example.com",
+  "fallback_email": "casey.nguyen@example.org",
+  "workspace_path": "examples/fresh-bot/workspace",
+  "archetype": "recent-grad",
+  "target_roles": ["Junior Data Analyst"],
+  "career_level": "New graduate",
+  "comp_floor": 68000,
+  "work_modes": ["hybrid"],
+  "geography": "Boise, ID hybrid, or United States remote",
+  "exclusions": ["unpaid"],
+  "must_have_skills": ["SQL", "Python"],
+  "stretch_skills": ["Excel"],
+  "okr_targets": {"applications": 12, "networking_touches": 5, "prep_sessions": 2},
+  "third_party_email": "careercenter@libraryschool.example",
+  "third_party_label": "Library school career desk",
+  "voice": {"tone": "plain and specific", "avoid": ["synergy"]},
+  "launch_search_wizard": true,
+  "persona_answers": {
+    "projects": "A class notebook that counts library loans with SQL.",
+    "recommenders": "None named yet.",
+    "activities": "Weekend shelf volunteering."
+  }
+}

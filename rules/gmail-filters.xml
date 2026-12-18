@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>Job search filters</title>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail from automated application systems</title>
+    <apps:property name='from' value='no-reply@ OR donotreply@ OR myworkday.com OR greenhouse-mail.io OR lever.co OR ashbyhq.com OR smartrecruiters.com'/>
+    <apps:property name='label' value='Job Search/Notifications'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+    <apps:property name='sizeOperator' value='s_sl'/>
+    <apps:property name='sizeUnit' value='s_smb'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Application receipts by subject</title>
+    <apps:property name='subject' value='&quot;Thank you for applying&quot; OR &quot;application received&quot; OR &quot;we received your application&quot;'/>
+    <apps:property name='label' value='Job Search/Notifications'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+    <apps:property name='sizeOperator' value='s_sl'/>
+    <apps:property name='sizeUnit' value='s_smb'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Human follow-ups stay unread</title>
+    <apps:property name='subject' value='interview OR availability OR &quot;next steps&quot; OR offer'/>
+    <apps:property name='label' value='Job Search/Follow Ups'/>
+    <apps:property name='shouldNeverMarkAsImportant' value='false'/>
+    <apps:property name='sizeOperator' value='s_sl'/>
+    <apps:property name='sizeUnit' value='s_smb'/>
+  </entry>
+</feed>

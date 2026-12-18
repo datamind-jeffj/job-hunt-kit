@@ -1,0 +1,63 @@
+{
+  "id": "individual-contributor",
+  "label": "Individual contributor or specialist",
+  "archive_subfolders": [
+    {"name": "05-resumes", "evidence_type": "resume", "guidance": "Résumé copies kept with the career archive."},
+    {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Role summaries, reviews, and promotions."},
+    {"name": "20-education", "evidence_type": "education", "guidance": "Degrees and relevant coursework."},
+    {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Project write-ups with your actual scope."},
+    {"name": "40-recommendations-and-references", "evidence_type": "recommendation", "guidance": "Peer and manager references."},
+    {"name": "50-certifications-and-training", "evidence_type": "certification", "guidance": "Certificates and licenses."},
+    {"name": "60-portfolio-and-publications", "evidence_type": "portfolio", "guidance": "Publications, talks, and portfolio artifacts."},
+    {"name": "70-awards-and-activities", "evidence_type": "award", "guidance": "Awards and peer recognition."},
+    {"name": "90-private", "evidence_type": null, "private": true, "guidance": "Sensitive files. Never indexed."}
+  ],
+  "extra_archive_subfolders": [
+    {"name": "55-technical-samples", "evidence_type": "portfolio", "guidance": "Technical samples you are allowed to share."}
+  ],
+  "questionnaire": [
+    {"id": "craft", "section": "persona", "prompt": "What specialist craft should a hiring manager understand in the first screen?"},
+    {"id": "samples", "section": "persona", "prompt": "Which project write-ups, reviews, or samples can be shared?"},
+    {"id": "band", "section": "persona", "prompt": "Which title band matches your recent scope: the preset stores the bands you choose."}
+  ],
+  "search_setup_questions": [
+    {"id": "variants", "prompt": "Which specialist title variants should the saved searches cover?"},
+    {"id": "scope", "prompt": "What scope of ownership is a fit, and what scope is too narrow or too broad?"},
+    {"id": "network", "prompt": "Which former teammates and peer communities should be on the warm list?"}
+  ],
+  "level_calibration": {
+    "experience_ceiling_years": null,
+    "seniority_bands": ["mid", "senior", "staff", "principal"],
+    "level_cues": ["specialist", "mid-level", "senior", "staff", "principal"],
+    "exclude_title_terms": ["internship", "new grad"],
+    "notes": "Use the seniority bands in this preset. Do not invent a band the user did not select."
+  },
+  "company_network_focus": [
+    "Product and technology teams hiring this specialty",
+    "Peer and former-colleague network",
+    "Specialist communities"
+  ],
+  "resume_section_order": ["Experience", "Skills", "Selected Work", "Education"],
+  "okr_defaults": [
+    {"metric_key": "quality_applications", "objective": "Spend time on strong-fit roles", "key_result": "Quality applications", "weekly_target": 5, "overall_target": 25},
+    {"metric_key": "referrals", "objective": "Ask for introductions where the work overlaps", "key_result": "Referral conversations", "weekly_target": 3, "overall_target": 15},
+    {"metric_key": "technical_screens", "objective": "Be ready for craft screens", "key_result": "Technical screens or prep reps", "weekly_target": 2, "overall_target": 10}
+  ],
+  "dashboard_emphasis": ["quality_applications", "referrals", "technical_screens"],
+  "fit_weights": {"skills": 0.4, "experience": 0.4, "company": 0.2},
+  "search_wizard_default": false,
+  "modules_default": {
+    "ats_resume_builder": true,
+    "job_discovery": true,
+    "anti_bot": true,
+    "linkedin_networking": true,
+    "inbox_triage": true,
+    "interview_prep": true,
+    "search_setup_wizard": false,
+    "weekly_okr_review": true,
+    "local_search_helper": true,
+    "third_party_attribution": false,
+    "mobile_call_logging": true
+  },
+  "expected_evidence": ["job_history", "project", "portfolio", "certification"]
+}
