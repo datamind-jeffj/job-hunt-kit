@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from db.schema_tools import connect  # noqa: E402
+from db.schema_tools import connect, ensure_resume_evidence_type  # noqa: E402
 from jobhunt_lib.clock import iso  # noqa: E402
 
 PRIVATE_DIR_NAMES = {"90-private"}
@@ -52,7 +52,18 @@ SKILL_TERMS = (
     "Google Analytics",
 )
 
+RESUME_SUFFIXES = {".pdf", ".docx", ".md", ".txt"}
+
+
+def looks_like_resume(path: Path) -> bool:
+    if path.suffix.lower() not in RESUME_SUFFIXES:
+        return False
+    name = path.name.lower()
+    return "resume" in name or "résumé" in name or name.startswith("cv") or "curriculum" in name
+
+
 FOLDER_TYPES = {
+    "05-resumes": "resume",
     "10-job-history": "job_history",
     "20-education": "education",
     "30-projects-and-papers": "project",
@@ -165,6 +176,8 @@ def evidence_type_for(relative: Path, folder_types: dict[str, str]) -> str:
     name = relative.name.lower()
     if mapped == "project" and any(token in name for token in ("paper", "abstract", "research")):
         return "paper"
+    if folder == "05-resumes" or looks_like_resume(relative):
+        return "resume"
     if mapped:
         return mapped
     return "other"
@@ -277,13 +290,22 @@ def _load_evidence(db_path: Path, documents: list[dict]) -> None:
     conn = connect(db_path)
     stamp = iso()
     try:
+        ensure_resume_evidence_type(conn)
         conn.execute("BEGIN IMMEDIATE")
+        present = {document["path"] for document in documents}
+        for row in conn.execute("SELECT DISTINCT archive_path FROM evidence").fetchall():
+            if row[0] not in present:
+                _replace_unlinked_evidence(conn, row[0])
         for document in documents:
             existing = conn.execute(
                 "SELECT DISTINCT file_sha256 FROM evidence WHERE archive_path = ?",
                 (document["path"],),
             ).fetchall()
             if existing and all(row[0] == document["sha256"] for row in existing):
+                conn.execute(
+                    "UPDATE evidence SET evidence_type = ? WHERE archive_path = ?",
+                    (document["type"], document["path"]),
+                )
                 continue
             _replace_unlinked_evidence(conn, document["path"])
             still_there = conn.execute(

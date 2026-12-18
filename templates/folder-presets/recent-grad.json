@@ -2,6 +2,7 @@
   "id": "recent-grad",
   "label": "Recent college graduate or student",
   "archive_subfolders": [
+    {"name": "05-resumes", "evidence_type": "resume", "guidance": "Résumé copies kept with the career archive."},
     {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Internships, part-time jobs, and evaluations."},
     {"name": "20-education", "evidence_type": "education", "guidance": "Unofficial transcripts, coursework, and degrees."},
     {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Capstones, class projects, and research write-ups."},

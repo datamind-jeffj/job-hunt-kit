@@ -2,6 +2,7 @@
   "id": "executive",
   "label": "Executive",
   "archive_subfolders": [
+    {"name": "05-resumes", "evidence_type": "resume", "guidance": "Résumé copies kept with the career archive."},
     {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Prior roles and scope, with sources."},
     {"name": "20-education", "evidence_type": "education", "guidance": "Degrees and executive education."},
     {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Transformation or operating write-ups cleared for sharing."},

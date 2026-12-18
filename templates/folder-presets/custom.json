@@ -2,6 +2,7 @@
   "id": "custom",
   "label": "Custom",
   "archive_subfolders": [
+    {"name": "05-resumes", "evidence_type": "resume", "guidance": "Résumé copies kept with the career archive."},
     {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Work history you choose to keep."},
     {"name": "20-education", "evidence_type": "education", "guidance": "Education you choose to keep."},
     {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Projects and papers you choose to keep."},

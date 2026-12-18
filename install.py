@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 from archive.archive_indexer import index_archive, read_document  # noqa: E402
 from dashboard.build_dashboard import build_dashboard  # noqa: E402
-from db.schema_tools import connect, init_database  # noqa: E402
+from db.schema_tools import connect, ensure_resume_evidence_type, init_database  # noqa: E402
 
 CREDENTIALS_NOTE = (
     "Passwords, ATS logins, and government IDs belong in your platform vault "
@@ -408,6 +408,7 @@ def build_workspace(config: dict, repo_root: Path | None = None, interactive: bo
         init_database(db_path)
     conn = connect(db_path)
     try:
+        ensure_resume_evidence_type(conn)
         refresh_weekly_okr_view(conn)
         sync_okr_targets(conn, okr_rows)
         for evidence_type in preset.get("expected_evidence") or []:
