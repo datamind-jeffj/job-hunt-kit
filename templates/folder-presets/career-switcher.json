@@ -2,6 +2,7 @@
   "id": "career-switcher",
   "label": "Mid-career switcher",
   "archive_subfolders": [
+    {"name": "05-resumes", "evidence_type": "resume", "guidance": "Résumé copies kept with the career archive."},
     {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Prior roles, with results that transfer."},
     {"name": "20-education", "evidence_type": "education", "guidance": "Degrees and coursework in either field."},
     {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Projects that prove the new direction."},

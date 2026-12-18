@@ -187,7 +187,7 @@ CREATE TABLE archive_expectations (
     archetype       TEXT NOT NULL,
     evidence_type   TEXT NOT NULL CHECK (evidence_type IN (
                         'job_history', 'education', 'project', 'paper', 'recommendation',
-                        'certification', 'portfolio', 'award', 'other'
+                        'certification', 'portfolio', 'award', 'resume', 'other'
                     )),
     notes           TEXT,
     UNIQUE (archetype, evidence_type)
@@ -199,7 +199,7 @@ CREATE TABLE evidence (
     file_sha256     TEXT NOT NULL,
     evidence_type   TEXT NOT NULL CHECK (evidence_type IN (
                         'job_history', 'education', 'project', 'paper', 'recommendation',
-                        'certification', 'portfolio', 'award', 'other'
+                        'certification', 'portfolio', 'award', 'resume', 'other'
                     )),
     title           TEXT,
     item_date       TEXT,

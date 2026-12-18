@@ -138,6 +138,8 @@ class CoachSetupTests(unittest.TestCase):
             self.assertEqual(ingested.returncode, 0, ingested.stdout + ingested.stderr)
             self.assertIn("INGEST_OK", ingested.stdout)
             self.assertTrue((workspace / "resumes" / "master" / "Camryn Delgado resume.docx").is_file())
+            self.assertTrue((workspace / "career-archive" / "05-resumes" / "Camryn Delgado resume.docx").is_file())
+            self.assertFalse((workspace / "career-archive" / "00-inbox" / "Camryn Delgado resume.docx").exists())
             self.assertTrue(resume.is_file())
             profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
             self.assertEqual(profile["identity"]["full_name"], "Camryn Delgado")
@@ -151,9 +153,20 @@ class CoachSetupTests(unittest.TestCase):
             self.assertIn("Camryn Delgado", page)
             self.assertNotIn("Pending interview", page)
             index = json.loads((workspace / "career-archive" / "archive-index.json").read_text(encoding="utf-8"))
+            resume_docs = [document for document in index["documents"] if document["path"].endswith("Camryn Delgado resume.docx")]
+            self.assertEqual(len(resume_docs), 1)
+            self.assertEqual(resume_docs[0]["path"], "05-resumes/Camryn Delgado resume.docx")
+            self.assertEqual(resume_docs[0]["type"], "resume")
             claims = " ".join(claim for document in index["documents"] for claim in document["claims"])
             self.assertIn("Document mentions Canva.", claims)
             self.assertNotIn("Document mentions Git.", claims)
+            again = run_coach(
+                ["ingest", "--workspace", str(workspace), "--source", str(workspace / "inbox")]
+            )
+            self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+            resumes = list((workspace / "career-archive" / "05-resumes").glob("Camryn Delgado resume*.docx"))
+            self.assertEqual(len(resumes), 1)
+            self.assertFalse((workspace / "career-archive" / "00-inbox" / "Camryn Delgado resume.docx").exists())
 
     def test_archetype_change_updates_dashboard_targets(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -2,6 +2,7 @@
   "id": "individual-contributor",
   "label": "Individual contributor or specialist",
   "archive_subfolders": [
+    {"name": "05-resumes", "evidence_type": "resume", "guidance": "Résumé copies kept with the career archive."},
     {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Role summaries, reviews, and promotions."},
     {"name": "20-education", "evidence_type": "education", "guidance": "Degrees and relevant coursework."},
     {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Project write-ups with your actual scope."},

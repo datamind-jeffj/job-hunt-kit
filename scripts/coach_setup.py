@@ -18,13 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from archive.archive_indexer import index_archive, read_document  # noqa: E402
+from archive.archive_indexer import index_archive, looks_like_resume, read_document  # noqa: E402
 from dashboard.build_dashboard import build_dashboard  # noqa: E402
 from install import ats_parse_check, build_workspace  # noqa: E402
 
 PENDING_NAME = "Setup in progress"
 PENDING_EMAIL = "pending@example.com"
-RESUME_SUFFIXES = {".pdf", ".docx", ".md", ".txt"}
 SECRET_KEYS = {"password", "passwd", "secret", "token", "passphrase", "api_key"}
 DEMO_MARKERS = ("Jordan Morales", "Casey Nguyen", "Northstar Analytics", "Lantern Library Cooperative")
 VAULT_HEADER = """# Job-site logins
@@ -131,13 +130,6 @@ def scan_demo_leak(workspace: Path) -> None:
                 fail(f"Sample data leaked into {path.name}: {marker}")
 
 
-def looks_like_resume(path: Path) -> bool:
-    if path.suffix.lower() not in RESUME_SUFFIXES:
-        return False
-    name = path.name.lower()
-    return "resume" in name or "résumé" in name or name.startswith("cv") or "curriculum" in name
-
-
 def suggest_identity(text: str) -> dict:
     suggestion = {}
     email = re_search_email(text)
@@ -179,6 +171,35 @@ def re_search_linkedin(text: str) -> str:
     return normalize_url(match.group(0))
 
 
+def route_archive_resumes(workspace: Path) -> None:
+    """Move résumé files out of 00-inbox and into career-archive/05-resumes."""
+    archive = workspace / "career-archive"
+    inbox = archive / "00-inbox"
+    destination_dir = archive / "05-resumes"
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    if not inbox.is_dir():
+        return
+    for path in list(inbox.rglob("*")):
+        if not path.is_file() or not looks_like_resume(path):
+            continue
+        destination = destination_dir / path.name
+        if destination.exists() and destination.resolve() != path.resolve():
+            if destination.stat().st_size == path.stat().st_size:
+                path.unlink()
+                continue
+            stem = destination.stem
+            suffix = destination.suffix
+            n = 2
+            while destination.exists():
+                destination = destination.with_name(f"{stem}-{n}{suffix}")
+                n += 1
+        if destination.resolve() != path.resolve():
+            shutil.copy2(path, destination)
+            if destination.stat().st_size != path.stat().st_size:
+                fail(f"Resume archive copy size mismatch for {path.name}.")
+            path.unlink()
+
+
 def promote_resume(workspace: Path) -> dict | None:
     master = workspace / "resumes" / "master"
     master.mkdir(parents=True, exist_ok=True)
@@ -186,7 +207,11 @@ def promote_resume(workspace: Path) -> dict | None:
     if existing:
         return ats_parse_check(existing[0])
     candidates = []
-    for folder in (workspace / "inbox", workspace / "career-archive" / "00-inbox"):
+    for folder in (
+        workspace / "inbox",
+        workspace / "career-archive" / "00-inbox",
+        workspace / "career-archive" / "05-resumes",
+    ):
         if folder.is_dir():
             candidates.extend(path for path in folder.rglob("*") if path.is_file() and looks_like_resume(path))
     if not candidates:
@@ -370,6 +395,7 @@ def cmd_ingest(workspace: Path, source: Path) -> int:
         shutil.copy2(path, destination)
         if destination.stat().st_size != path.stat().st_size:
             fail(f"Archive copy size mismatch for {path.name}.")
+    route_archive_resumes(workspace)
     resume_report = promote_resume(workspace)
     apply_resume_suggestion(workspace)
     rebuild(workspace)
