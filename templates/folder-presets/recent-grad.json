@@ -1,0 +1,62 @@
+{
+  "id": "recent-grad",
+  "label": "Recent college graduate or student",
+  "archive_subfolders": [
+    {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Internships, part-time jobs, and evaluations."},
+    {"name": "20-education", "evidence_type": "education", "guidance": "Unofficial transcripts, coursework, and degrees."},
+    {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Capstones, class projects, and research write-ups."},
+    {"name": "40-recommendations-and-references", "evidence_type": "recommendation", "guidance": "Letters and a reference list."},
+    {"name": "50-certifications-and-training", "evidence_type": "certification", "guidance": "Certificates and course completions."},
+    {"name": "60-portfolio-and-publications", "evidence_type": "portfolio", "guidance": "Portfolio pieces and public write-ups."},
+    {"name": "70-awards-and-activities", "evidence_type": "award", "guidance": "Leadership, volunteer work, and competitions."},
+    {"name": "90-private", "evidence_type": null, "private": true, "guidance": "IDs and other sensitive files. Never indexed."}
+  ],
+  "extra_archive_subfolders": [],
+  "questionnaire": [
+    {"id": "projects", "section": "persona", "prompt": "Which class projects, capstones, or papers best show how you work?"},
+    {"id": "recommenders", "section": "persona", "prompt": "Who has offered a letter or agreed to be a reference?"},
+    {"id": "activities", "section": "persona", "prompt": "Which internships, labs, clubs, or volunteer roles should be in the archive?"}
+  ],
+  "search_setup_questions": [
+    {"id": "interests", "prompt": "Which problems, industries, or communities do you want the work to touch?"},
+    {"id": "level", "prompt": "How many years of relevant internship, project, or job experience do you actually have?"},
+    {"id": "network", "prompt": "Which alumni, professors, family, friends, or internship contacts can you name, and which local employers fit?"}
+  ],
+  "level_calibration": {
+    "experience_ceiling_years": 2,
+    "level_cues": ["new grad", "entry-level", "entry level", "junior", "associate", "rotational", "apprentice", "intern"],
+    "exclude_title_terms": ["senior", "staff", "principal", "director", "vp", "head of"],
+    "notes": "Flag an early-career label when the posting requires more years than the ceiling."
+  },
+  "company_network_focus": [
+    "Local and regional employers",
+    "Alumni",
+    "Family and friends",
+    "Professors",
+    "Internship contacts",
+    "New-grad, rotational, and apprenticeship programs"
+  ],
+  "resume_section_order": ["Education", "Projects", "Skills", "Experience", "Leadership"],
+  "okr_defaults": [
+    {"metric_key": "applications", "objective": "Keep a steady weekly rhythm", "key_result": "Targeted applications submitted", "weekly_target": 12, "overall_target": 60},
+    {"metric_key": "networking_touches", "objective": "Make warm outreach a habit", "key_result": "Alumni and warm-network touches", "weekly_target": 5, "overall_target": 25},
+    {"metric_key": "prep_sessions", "objective": "Practice stories before they are needed", "key_result": "Mock or prep sessions", "weekly_target": 2, "overall_target": 10}
+  ],
+  "dashboard_emphasis": ["networking_touches", "applications", "prep_sessions"],
+  "fit_weights": {"skills": 0.45, "experience": 0.25, "company": 0.3},
+  "search_wizard_default": true,
+  "modules_default": {
+    "ats_resume_builder": true,
+    "job_discovery": true,
+    "anti_bot": true,
+    "linkedin_networking": true,
+    "inbox_triage": true,
+    "interview_prep": true,
+    "search_setup_wizard": true,
+    "weekly_okr_review": true,
+    "local_search_helper": true,
+    "third_party_attribution": true,
+    "mobile_call_logging": true
+  },
+  "expected_evidence": ["job_history", "education", "project", "paper", "recommendation", "certification", "portfolio", "award"]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "career-switcher",
+  "label": "Mid-career switcher",
+  "archive_subfolders": [
+    {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Prior roles, with results that transfer."},
+    {"name": "20-education", "evidence_type": "education", "guidance": "Degrees and coursework in either field."},
+    {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Projects that prove the new direction."},
+    {"name": "40-recommendations-and-references", "evidence_type": "recommendation", "guidance": "People who can speak to the transferable work."},
+    {"name": "50-certifications-and-training", "evidence_type": "certification", "guidance": "Courses, bootcamps, and certificates."},
+    {"name": "60-portfolio-and-publications", "evidence_type": "portfolio", "guidance": "Portfolio pieces in the target field."},
+    {"name": "70-awards-and-activities", "evidence_type": "award", "guidance": "Volunteer or community work in the new field."},
+    {"name": "90-private", "evidence_type": null, "private": true, "guidance": "Sensitive files. Never indexed."}
+  ],
+  "extra_archive_subfolders": [
+    {"name": "45-transferable-and-freelance", "evidence_type": "project", "guidance": "Freelance, volunteer, and side work in the target field."}
+  ],
+  "questionnaire": [
+    {"id": "from_to", "section": "persona", "prompt": "What field are you leaving, and what field are you entering?"},
+    {"id": "transfer_proof", "section": "persona", "prompt": "Which projects, courses, or freelance work prove the new skills?"},
+    {"id": "story", "section": "persona", "prompt": "What is the honest reason for the change, in two sentences?"}
+  ],
+  "search_setup_questions": [
+    {"id": "adjacent", "prompt": "Which adjacent titles or industries should the first searches include?"},
+    {"id": "level", "prompt": "Which parts of your history transfer, and where are you starting over?"},
+    {"id": "network", "prompt": "Who already works in the target field, and which local employers hire career changers?"}
+  ],
+  "level_calibration": {
+    "experience_ceiling_years": 5,
+    "level_cues": ["career switch", "associate", "coordinator", "specialist", "junior"],
+    "exclude_title_terms": ["chief", "svp", "board director"],
+    "notes": "Calibrate against transferable evidence, not the old title ladder. Flag labels that demand more direct experience than the ceiling."
+  },
+  "company_network_focus": [
+    "Adjacent-industry employers",
+    "Switcher-friendly teams",
+    "Professional communities and meetups",
+    "Former colleagues who can explain the pivot",
+    "Local employers with training programs"
+  ],
+  "resume_section_order": ["Skills", "Projects", "Experience", "Certifications", "Education"],
+  "okr_defaults": [
+    {"metric_key": "targeted_applications", "objective": "Apply where the evidence supports a pivot", "key_result": "Targeted applications", "weekly_target": 8, "overall_target": 40},
+    {"metric_key": "informational_interviews", "objective": "Learn the target field from people in it", "key_result": "Informational interviews", "weekly_target": 3, "overall_target": 15},
+    {"metric_key": "skill_milestones", "objective": "Close a visible skill gap", "key_result": "Skill-building milestones", "weekly_target": 1, "overall_target": 6}
+  ],
+  "dashboard_emphasis": ["informational_interviews", "targeted_applications", "skill_milestones"],
+  "fit_weights": {"skills": 0.5, "experience": 0.2, "company": 0.3},
+  "search_wizard_default": true,
+  "modules_default": {
+    "ats_resume_builder": true,
+    "job_discovery": true,
+    "anti_bot": true,
+    "linkedin_networking": true,
+    "inbox_triage": true,
+    "interview_prep": true,
+    "search_setup_wizard": true,
+    "weekly_okr_review": true,
+    "local_search_helper": true,
+    "third_party_attribution": false,
+    "mobile_call_logging": true
+  },
+  "expected_evidence": ["job_history", "project", "certification", "portfolio"]
+}

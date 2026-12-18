@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.jobs.db.writelock
+*.writelock
+backups/
+*.bak
+.DS_Store
+examples/demo-recent-grad/workspace/
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/

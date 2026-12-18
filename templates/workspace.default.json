@@ -1,0 +1,13 @@
+{
+  "folders": {
+    "db": "db",
+    "resumes_master": "resumes/master",
+    "resumes_variants": "resumes/variants",
+    "prep": "prep",
+    "dashboard": "dashboard",
+    "sync": "sync",
+    "rules": "rules",
+    "searches": "searches",
+    "career_archive": "career-archive"
+  }
+}

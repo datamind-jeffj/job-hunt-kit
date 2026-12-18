@@ -1,0 +1,295 @@
+{
+  "funnel": {
+    "all": {
+      "discovered": 18,
+      "applied": 14,
+      "screen": 6,
+      "interview": 3,
+      "final": 2,
+      "offer": 1,
+      "rejected": 4,
+      "ghosted": 2
+    },
+    "user": {
+      "discovered": 8,
+      "applied": 5,
+      "screen": 2,
+      "interview": 1,
+      "final": 0,
+      "offer": 0,
+      "rejected": 2,
+      "ghosted": 0
+    },
+    "bot": {
+      "discovered": 4,
+      "applied": 3,
+      "screen": 1,
+      "interview": 0,
+      "final": 0,
+      "offer": 0,
+      "rejected": 0,
+      "ghosted": 2
+    },
+    "referral": {
+      "discovered": 3,
+      "applied": 3,
+      "screen": 2,
+      "interview": 2,
+      "final": 2,
+      "offer": 1,
+      "rejected": 0,
+      "ghosted": 0
+    },
+    "third_party": {
+      "discovered": 3,
+      "applied": 3,
+      "screen": 1,
+      "interview": 0,
+      "final": 0,
+      "offer": 0,
+      "rejected": 2,
+      "ghosted": 0
+    }
+  },
+  "top5": [
+    {
+      "company": "Northstar Analytics",
+      "role": "Junior Data Analyst",
+      "skills_fit": 5,
+      "experience_fit": 4,
+      "stage": "offer",
+      "priority_score": 24.0,
+      "next_step": "Review the written offer and reply by 2026-12-22",
+      "warm_contacts": 3
+    },
+    {
+      "company": "Bluebonnet HealthTech",
+      "role": "Entry-Level Data Analyst",
+      "skills_fit": 5,
+      "experience_fit": 4,
+      "stage": "final",
+      "priority_score": 23.0,
+      "next_step": "Send thank-you notes and wait for the panel decision",
+      "warm_contacts": 2
+    },
+    {
+      "company": "Bluebonnet HealthTech",
+      "role": "BI Analyst",
+      "skills_fit": 4,
+      "experience_fit": 3,
+      "stage": "applied",
+      "priority_score": 18.4,
+      "next_step": "Wait for a recruiter screen",
+      "warm_contacts": 1
+    },
+    {
+      "company": "Hill Country Civic Data",
+      "role": "Data Analyst",
+      "skills_fit": 5,
+      "experience_fit": 4,
+      "stage": "applied",
+      "priority_score": 18.0,
+      "next_step": "Send the capstone portfolio link to Samira El-Sayed",
+      "warm_contacts": 1
+    },
+    {
+      "company": "Cedar Creek Logistics",
+      "role": "Junior Data Engineer",
+      "skills_fit": 4,
+      "experience_fit": 3,
+      "stage": "interview",
+      "priority_score": 16.8,
+      "next_step": "Technical interview on 2026-12-21 at 10:00 CT",
+      "warm_contacts": 1
+    }
+  ],
+  "local_warm": [
+    {
+      "name": "Northstar Analytics",
+      "is_local": 1,
+      "has_warm_contact": 1,
+      "target_tier": "A",
+      "careers_url": "https://careers.example/northstar-analytics",
+      "last_careers_check_at": "2026-12-17T18:00:00Z"
+    },
+    {
+      "name": "Bluebonnet HealthTech",
+      "is_local": 1,
+      "has_warm_contact": 1,
+      "target_tier": "A",
+      "careers_url": "https://careers.example/bluebonnet-healthtech",
+      "last_careers_check_at": "2026-12-17T18:00:00Z"
+    },
+    {
+      "name": "Sunbelt Retail Group",
+      "is_local": 1,
+      "has_warm_contact": 1,
+      "target_tier": "A",
+      "careers_url": "https://careers.example/sunbelt-retail-group",
+      "last_careers_check_at": "2026-12-17T18:00:00Z"
+    },
+    {
+      "name": "Hill Country Civic Data",
+      "is_local": 1,
+      "has_warm_contact": 1,
+      "target_tier": "A",
+      "careers_url": "https://careers.example/hill-country-civic-data",
+      "last_careers_check_at": "2026-12-17T18:00:00Z"
+    },
+    {
+      "name": "Cedar Creek Logistics",
+      "is_local": 1,
+      "has_warm_contact": 0,
+      "target_tier": "B",
+      "careers_url": "https://careers.example/cedar-creek-logistics",
+      "last_careers_check_at": "2026-12-17T18:00:00Z"
+    },
+    {
+      "name": "Switchgrass Energy",
+      "is_local": 1,
+      "has_warm_contact": 0,
+      "target_tier": "B",
+      "careers_url": "https://careers.example/switchgrass-energy",
+      "last_careers_check_at": "2026-12-17T18:00:00Z"
+    }
+  ],
+  "networking": {
+    "touches": 11,
+    "paired_outreach_pct": 83.3,
+    "overdue_followups": 2,
+    "by_channel": [
+      {
+        "week_start": "2026-11-16",
+        "channel": "email",
+        "outcome": "referral_ask",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-11-16",
+        "channel": "email",
+        "outcome": "sent",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-11-16",
+        "channel": "phone",
+        "outcome": "referral_ask",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-11-23",
+        "channel": "linkedin",
+        "outcome": "sent",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-11-30",
+        "channel": "phone",
+        "outcome": "conversation",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-11-30",
+        "channel": "sms",
+        "outcome": "sent",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-11-30",
+        "channel": "video",
+        "outcome": "meeting",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-12-07",
+        "channel": "email",
+        "outcome": "sent",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-12-07",
+        "channel": "phone",
+        "outcome": "conversation",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-12-14",
+        "channel": "email",
+        "outcome": "waiting",
+        "touches": 1
+      },
+      {
+        "week_start": "2026-12-14",
+        "channel": "linkedin",
+        "outcome": "sent",
+        "touches": 1
+      }
+    ]
+  },
+  "traps": [
+    "Entry-Level Data Analyst",
+    "Junior Data Engineer",
+    "Entry Level BI Analyst",
+    "Associate Data Analyst",
+    "New Grad Data Analyst"
+  ],
+  "locked_query": "(\"data analyst\" OR \"data engineer\" OR \"bi analyst\" OR \"analytics associate\" OR \"bi developer\") AND SQL AND (Python OR pandas) AND (Tableau OR \"Power BI\") NOT (senior OR staff OR principal OR director OR vp OR \"head of\" OR \"3+ years\" OR \"4+ years\" OR \"5+ years\")",
+  "queue": [
+    {
+      "label": "Saved early-career board search",
+      "source_type": "saved_board_search",
+      "test_status": "passed",
+      "enabled": 1,
+      "last_run_at": "2026-12-18T12:00:00Z",
+      "postings_found": 3
+    },
+    {
+      "label": "Hill Country Civic Data careers",
+      "source_type": "company_careers",
+      "test_status": "passed",
+      "enabled": 1,
+      "last_run_at": "2026-12-18T12:00:00Z",
+      "postings_found": 2
+    },
+    {
+      "label": "Northstar Analytics careers",
+      "source_type": "company_careers",
+      "test_status": "passed",
+      "enabled": 1,
+      "last_run_at": "2026-12-18T12:00:00Z",
+      "postings_found": 1
+    },
+    {
+      "label": "Niche board that returned senior roles",
+      "source_type": "niche_board",
+      "test_status": "failed",
+      "enabled": 0,
+      "last_run_at": null,
+      "postings_found": null
+    },
+    {
+      "label": "ATS board that blocked the fetch",
+      "source_type": "ats_board",
+      "test_status": "blocked",
+      "enabled": 0,
+      "last_run_at": null,
+      "postings_found": null
+    },
+    {
+      "label": "Locked early-career boolean",
+      "source_type": "boolean_query",
+      "test_status": "passed",
+      "enabled": 1,
+      "last_run_at": "2026-12-18T12:00:00Z",
+      "postings_found": 12
+    },
+    {
+      "label": "Locked junior data engineer boolean",
+      "source_type": "boolean_query",
+      "test_status": "passed",
+      "enabled": 1,
+      "last_run_at": "2026-12-18T12:00:00Z",
+      "postings_found": 1
+    }
+  ]
+}

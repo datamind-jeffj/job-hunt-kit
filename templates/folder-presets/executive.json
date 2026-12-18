@@ -1,0 +1,63 @@
+{
+  "id": "executive",
+  "label": "Executive",
+  "archive_subfolders": [
+    {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Prior roles and scope, with sources."},
+    {"name": "20-education", "evidence_type": "education", "guidance": "Degrees and executive education."},
+    {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Transformation or operating write-ups cleared for sharing."},
+    {"name": "40-recommendations-and-references", "evidence_type": "recommendation", "guidance": "References and board introductions."},
+    {"name": "50-certifications-and-training", "evidence_type": "certification", "guidance": "Relevant credentials."},
+    {"name": "60-portfolio-and-publications", "evidence_type": "portfolio", "guidance": "Talks and bylined articles."},
+    {"name": "70-awards-and-activities", "evidence_type": "award", "guidance": "Awards and civic roles."},
+    {"name": "90-private", "evidence_type": null, "private": true, "guidance": "Sensitive files. Never indexed."}
+  ],
+  "extra_archive_subfolders": [
+    {"name": "15-leadership-outcomes", "evidence_type": "job_history", "guidance": "Leadership results with a source for each figure."},
+    {"name": "65-board-and-press", "evidence_type": "portfolio", "guidance": "Board materials and press cleared for sharing."}
+  ],
+  "questionnaire": [
+    {"id": "scope", "section": "persona", "prompt": "What leadership scope are you actually seeking: function, company stage, and mandate?"},
+    {"id": "confidential", "section": "persona", "prompt": "Is any part of this search confidential, and who is allowed to know?"},
+    {"id": "proof", "section": "persona", "prompt": "Which outcomes have a document behind them, and which still need a source?"}
+  ],
+  "search_setup_questions": [
+    {"id": "mandate", "prompt": "Which mandates are in bounds, and which search-firm or board listings are noise?"},
+    {"id": "confidentiality", "prompt": "Which channels are safe to use while the search stays quiet?"},
+    {"id": "network", "prompt": "Which recruiters, board contacts, investors, and peers belong on the warm list?"}
+  ],
+  "level_calibration": {
+    "experience_ceiling_years": null,
+    "level_cues": ["director", "vp", "vice president", "chief", "head of", "board", "advisor"],
+    "exclude_title_terms": ["intern", "new grad", "rotational"],
+    "notes": "Confidential searches stay draft-only until the user approves a recipient. Level cues come from this preset, not from code."
+  },
+  "company_network_focus": [
+    "Executive recruiters and search firms",
+    "Board and advisory opportunities",
+    "Investor and peer networks",
+    "Companies at the stage the user named"
+  ],
+  "resume_section_order": ["Leadership", "Experience", "Board and Advisory", "Education"],
+  "okr_defaults": [
+    {"metric_key": "recruiter_conversations", "objective": "Keep the confidential pipeline moving", "key_result": "Recruiter or search-firm conversations", "weekly_target": 4, "overall_target": 20},
+    {"metric_key": "warm_introductions", "objective": "Ask for introductions the user will send", "key_result": "Warm introductions", "weekly_target": 3, "overall_target": 15},
+    {"metric_key": "pipeline_reviews", "objective": "Review probability, not volume", "key_result": "Pipeline reviews", "weekly_target": 1, "overall_target": 8}
+  ],
+  "dashboard_emphasis": ["recruiter_conversations", "warm_introductions", "pipeline_reviews"],
+  "fit_weights": {"skills": 0.25, "experience": 0.35, "company": 0.4},
+  "search_wizard_default": false,
+  "modules_default": {
+    "ats_resume_builder": true,
+    "job_discovery": true,
+    "anti_bot": true,
+    "linkedin_networking": true,
+    "inbox_triage": true,
+    "interview_prep": true,
+    "search_setup_wizard": false,
+    "weekly_okr_review": true,
+    "local_search_helper": false,
+    "third_party_attribution": true,
+    "mobile_call_logging": true
+  },
+  "expected_evidence": ["job_history", "recommendation", "portfolio"]
+}

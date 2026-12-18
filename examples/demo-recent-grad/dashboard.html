@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job search — Jordan Morales</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3efe6;
+      --ink: #1b1814;
+      --muted: #5c564c;
+      --rule: #d5cec1;
+      --accent: #8d1d18;
+      --meter: #1b1814;
+      --soft: #e7e1d6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --paper: #161411;
+        --ink: #f4efe6;
+        --muted: #c2b8a8;
+        --rule: #3c362e;
+        --accent: #f0b2a8;
+        --meter: #f4efe6;
+        --soft: #241f1a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #161411;
+      --ink: #f4efe6;
+      --muted: #c2b8a8;
+      --rule: #3c362e;
+      --accent: #f0b2a8;
+      --meter: #f4efe6;
+      --soft: #241f1a;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --paper: #f3efe6;
+      --ink: #1b1814;
+      --muted: #5c564c;
+      --rule: #d5cec1;
+      --accent: #8d1d18;
+      --meter: #1b1814;
+      --soft: #e7e1d6;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body {
+      margin: 0 auto;
+      max-width: 1080px;
+      padding: 2.5rem 1.4rem 4rem;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+    header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-end; border-bottom: 1px solid var(--ink); padding-bottom: 0.8rem; }
+    h1 { font-weight: 500; font-size: 2rem; letter-spacing: -0.02em; margin: 0; }
+    h2 { font-weight: 500; font-size: 1.35rem; margin: 2.4rem 0 0.4rem; }
+    h3 { font-weight: 500; font-size: 1.05rem; margin: 0.2rem 0; }
+    h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+    p { margin: 0.35rem 0; }
+    .eyebrow, .svg-note { font-variant: small-caps; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--muted); }
+    .lede { max-width: 42rem; color: var(--muted); }
+    button, input { font: inherit; color: inherit; background: transparent; }
+    button { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; cursor: pointer; }
+    button[aria-checked="true"], button[aria-expanded="true"] { border-color: var(--ink); background: var(--soft); }
+    #theme-toggle { border-color: var(--ink); }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0; }
+    .okr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; }
+    .okr-card { border-top: 1px solid var(--ink); padding-top: 0.6rem; }
+    .okr-figure { font-size: 2rem; margin: 0.4rem 0; }
+    .okr-figure small { font-size: 0.95rem; color: var(--muted); }
+    .meter { height: 4px; background: var(--rule); }
+    .meter span { display: block; height: 100%; background: var(--meter); }
+    details { margin-top: 0.6rem; }
+    summary { cursor: pointer; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+    th { text-align: left; font-weight: 500; font-size: 0.82rem; letter-spacing: 0.04em; border-bottom: 1px solid var(--ink); padding: 0.35rem 0.4rem; }
+    td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.4rem; vertical-align: top; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .chart-wrap, .table-scroll { overflow-x: auto; }
+    #pipeline { min-width: 46rem; }
+    svg { width: 100%; height: auto; color: var(--ink); }
+    .svg-label { font-size: 13px; fill: currentColor; }
+    .svg-count { font-size: 13px; fill: currentColor; }
+    .svg-note { font-size: 12px; fill: var(--muted); }
+    .bar { fill: currentColor; }
+    .bar-rejected { fill: var(--accent); }
+    .bar-ghosted { fill: var(--muted); }
+    .rule-line { stroke: var(--rule); stroke-width: 1; }
+    .toolbar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin: 0.6rem 0; }
+    label.search { display: flex; gap: 0.4rem; align-items: center; color: var(--muted); }
+    input[type="search"] { border: none; border-bottom: 1px solid var(--ink); padding: 0.2rem 0; min-width: 14rem; }
+    .dossier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 0.4rem 0 0.8rem; }
+    ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+    code { font-family: ui-monospace, "Cascadia Code", "Source Code Pro", monospace; font-size: 0.82rem; }
+    .empty { color: var(--muted); }
+    footer { margin-top: 3rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--rule); padding-top: 0.8rem; }
+    @media (max-width: 720px) {
+      body { padding: 1.2rem 0.8rem 3rem; }
+      header { flex-direction: column; align-items: flex-start; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto; }
+    }
+    @media print {
+      #theme-toggle, .filters, .unfold, .search { display: none; }
+      .dossier { display: table-row !important; }
+      body { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">Recent college graduate or student</p>
+      <h1>Jordan Morales</h1>
+    </div>
+    <button type="button" id="theme-toggle">Toggle theme</button>
+  </header>
+  <p class="lede">Weekly pace, the application funnel, and the ranked live pipeline. Figures come from the local database. Nothing on this page is loaded from the network.</p>
+  <p class="eyebrow">As of 2026-12-18</p>
+
+  <section aria-labelledby="okr-heading">
+    <h2 id="okr-heading">Weekly OKR pacing</h2>
+    <div class="okr-grid">
+      
+            <article class="okr-card">
+              <p class="eyebrow">Make warm outreach a habit</p>
+              <h3>Alumni and warm-network touches</h3>
+              <p class="okr-figure"><span>2</span> <small>/ 5 this week</small></p>
+              <div class="meter" aria-hidden="true"><span style="width:40.0%"></span></div>
+              <details>
+                <summary>Week by week</summary>
+                <table>
+                  <thead><tr><th>Week</th><th>Actual</th><th>Target</th><th>Pace</th></tr></thead>
+                  <tbody><tr><td>2026-11-16</td><td class="num">3</td><td class="num">5</td><td class="num">60%</td></tr><tr><td>2026-11-23</td><td class="num">1</td><td class="num">5</td><td class="num">20%</td></tr><tr><td>2026-11-30</td><td class="num">3</td><td class="num">5</td><td class="num">60%</td></tr><tr><td>2026-12-07</td><td class="num">2</td><td class="num">5</td><td class="num">40%</td></tr><tr><td>this week</td><td class="num">2</td><td class="num">5</td><td class="num">40%</td></tr></tbody>
+                </table>
+              </details>
+            </article>
+            
+            <article class="okr-card">
+              <p class="eyebrow">Keep a steady weekly rhythm</p>
+              <h3>Targeted applications submitted</h3>
+              <p class="okr-figure"><span>1</span> <small>/ 12 this week</small></p>
+              <div class="meter" aria-hidden="true"><span style="width:8.3%"></span></div>
+              <details>
+                <summary>Week by week</summary>
+                <table>
+                  <thead><tr><th>Week</th><th>Actual</th><th>Target</th><th>Pace</th></tr></thead>
+                  <tbody><tr><td>2026-11-16</td><td class="num">3</td><td class="num">12</td><td class="num">25%</td></tr><tr><td>2026-11-23</td><td class="num">4</td><td class="num">12</td><td class="num">33.3%</td></tr><tr><td>2026-11-30</td><td class="num">3</td><td class="num">12</td><td class="num">25%</td></tr><tr><td>2026-12-07</td><td class="num">3</td><td class="num">12</td><td class="num">25%</td></tr><tr><td>this week</td><td class="num">1</td><td class="num">12</td><td class="num">8.3%</td></tr></tbody>
+                </table>
+              </details>
+            </article>
+            
+            <article class="okr-card">
+              <p class="eyebrow">Practice stories before they are needed</p>
+              <h3>Mock or prep sessions</h3>
+              <p class="okr-figure"><span>0</span> <small>/ 2 this week</small></p>
+              <div class="meter" aria-hidden="true"><span style="width:0.0%"></span></div>
+              <details>
+                <summary>Week by week</summary>
+                <table>
+                  <thead><tr><th>Week</th><th>Actual</th><th>Target</th><th>Pace</th></tr></thead>
+                  <tbody><tr><td>2026-11-16</td><td class="num">1</td><td class="num">2</td><td class="num">50%</td></tr><tr><td>2026-11-23</td><td class="num">0</td><td class="num">2</td><td class="num">0%</td></tr><tr><td>2026-11-30</td><td class="num">2</td><td class="num">2</td><td class="num">100%</td></tr><tr><td>2026-12-07</td><td class="num">1</td><td class="num">2</td><td class="num">50%</td></tr><tr><td>this week</td><td class="num">0</td><td class="num">2</td><td class="num">0%</td></tr></tbody>
+                </table>
+              </details>
+            </article>
+            
+    </div>
+  </section>
+
+  <section aria-labelledby="funnel-heading">
+    <h2 id="funnel-heading">Application funnel</h2>
+    <p class="lede">Stages through the offer are cumulative. Rejected and ghosted are current outcomes, shown against the applied count.</p>
+    <div class="filters" role="radiogroup" aria-label="Filter the funnel by application source">
+      <button type="button" role="radio" data-source="all" aria-checked="true">All</button><button type="button" role="radio" data-source="user" aria-checked="false">User</button><button type="button" role="radio" data-source="bot" aria-checked="false">Bot</button><button type="button" role="radio" data-source="referral" aria-checked="false">Referral</button><button type="button" role="radio" data-source="third_party" aria-checked="false">3rd Party</button>
+    </div>
+    <div class="chart-wrap" id="funnel-chart"><svg viewBox="0 0 760 360" role="img" aria-labelledby="funnelTitle"><title id="funnelTitle">Application funnel from discovered through offer, plus rejected and ghosted</title><text class="svg-label" x="8" y="28">Discovered</text><rect class="bar bar-progress" x="132" y="14" width="430" height="16"></rect><text class="svg-count" x="572" y="28">18</text><text class="svg-note" x="610" y="28">starting point</text><text class="svg-label" x="8" y="64">Applied</text><rect class="bar bar-progress" x="132" y="50" width="334" height="16"></rect><text class="svg-count" x="476" y="64">14</text><text class="svg-note" x="610" y="64">77.8% of prior</text><text class="svg-label" x="8" y="100">Screen</text><rect class="bar bar-progress" x="132" y="86" width="143" height="16"></rect><text class="svg-count" x="285" y="100">6</text><text class="svg-note" x="610" y="100">42.9% of prior</text><text class="svg-label" x="8" y="136">Interview</text><rect class="bar bar-progress" x="132" y="122" width="72" height="16"></rect><text class="svg-count" x="214" y="136">3</text><text class="svg-note" x="610" y="136">50.0% of prior</text><text class="svg-label" x="8" y="172">Final</text><rect class="bar bar-progress" x="132" y="158" width="48" height="16"></rect><text class="svg-count" x="190" y="172">2</text><text class="svg-note" x="610" y="172">66.7% of prior</text><text class="svg-label" x="8" y="208">Offer</text><rect class="bar bar-progress" x="132" y="194" width="24" height="16"></rect><text class="svg-count" x="166" y="208">1</text><text class="svg-note" x="610" y="208">50.0% of prior</text><line class="rule-line" x1="132" y1="234" x2="562" y2="234"></line><text class="svg-label" x="8" y="252">Rejected</text><rect class="bar bar-rejected" x="132" y="238" width="96" height="16"></rect><text class="svg-count" x="238" y="252">4</text><text class="svg-note" x="610" y="252">of applied</text><text class="svg-label" x="8" y="288">Ghosted</text><rect class="bar bar-ghosted" x="132" y="274" width="48" height="16"></rect><text class="svg-count" x="190" y="288">2</text><text class="svg-note" x="610" y="288">of applied</text></svg></div>
+    <table>
+      <caption class="eyebrow">Stage counts for the selected source</caption>
+      <thead><tr><th>Stage</th><th class="num">Count</th><th class="num">Conversion</th></tr></thead>
+      <tbody id="funnel-body"><tr><td>Discovered</td><td class="num">18</td><td class="num">—</td></tr><tr><td>Applied</td><td class="num">14</td><td class="num">77.8%</td></tr><tr><td>Screen</td><td class="num">6</td><td class="num">42.9%</td></tr><tr><td>Interview</td><td class="num">3</td><td class="num">50.0%</td></tr><tr><td>Final</td><td class="num">2</td><td class="num">66.7%</td></tr><tr><td>Offer</td><td class="num">1</td><td class="num">50.0%</td></tr><tr><td>Rejected</td><td class="num">4</td><td class="num">28.6%</td></tr><tr><td>Ghosted</td><td class="num">2</td><td class="num">14.3%</td></tr></tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="pipeline-heading">
+    <h2 id="pipeline-heading">Ranked active pipeline</h2>
+    <p class="lede">Sorted by overall fit times the company score. Fit is shown as skills / required-experience, each on a 1–5 scale.</p>
+    <div class="toolbar">
+      <label class="search">Find <input id="pipeline-search" type="search" placeholder="Company or role"></label>
+    </div>
+    
+    <div class="table-scroll">
+    <table id="pipeline">
+      <thead>
+        <tr>
+          <th data-sort="company">Company</th>
+          <th data-sort="role">Role</th>
+          <th class="num" data-sort="priority">Fit (skills/exp)</th>
+          <th data-sort="stage">Stage</th>
+          <th>Next step</th>
+          <th class="num">Warm contacts</th>
+          <th></th>
+        </tr>
+      </thead>
+      
+            <tbody data-company="Northstar Analytics" data-role="Junior Data Analyst" data-priority="24.0" data-stage="offer">
+              <tr>
+                <td>Northstar Analytics</td>
+                <td>Junior Data Analyst</td>
+                <td class="num" title="skills 5, experience 4, overall 5">5/4</td>
+                <td>Offer</td>
+                <td>Review the written offer and reply by 2026-12-22</td>
+                <td class="num">3</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Analytics services · Austin, TX</p>
+                      <p>local, warm contact, tier A. Careers page: https://careers.example/northstar-analytics.</p>
+                      <p>Austin hybrid analyst cohort. Early-career reqs are usually 0-1 years.</p>
+                      <p>Fit notes: Capstone SQL, pandas, and Tableau match the posting. One summer internship is enough for the stated level.</p>
+                      <p>Priority score 24.0 from overall fit 5 × company score 4.8.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Jonah Vale</strong> · hiring_manager · other</li><li><strong>Marlow Ibarra</strong> · referrer · alumni</li><li><strong>Reese Calder</strong> · recruiter · recruiter</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via user_chat (src:ns-jda-status-discovered) on 2026-11-16T15:00:00Z</li><li><code>status</code> applied — user via application (src:ns-jda-status-applied) on 2026-11-17T15:00:00Z, supersedes #1</li><li><code>status</code> screen — counterparty via email (src:ns-jda-status-screen) on 2026-11-20T15:00:00Z, supersedes #2</li><li><code>status</code> interview — user via user_chat (src:ns-jda-status-interview) on 2026-12-02T15:00:00Z, supersedes #3</li><li><code>status</code> final — counterparty via email (src:ns-jda-status-final) on 2026-12-09T15:00:00Z, supersedes #4</li><li><code>status</code> offer — counterparty via email (src:ns-jda-status-offer) on 2026-12-16T15:00:00Z, supersedes #5</li><li><code>next_step</code> Review the written offer and reply by 2026-12-22 — user via user_chat (src:ns-jda-next-step) on 2026-12-16T15:00:00Z</li><li><code>interview</code> held — user via user_chat (src:ns-jda-interview-held) on 2026-12-02T15:00:00Z</li><li><code>offer</code> $79,000 base, hybrid Austin, start 2026-06-15 — counterparty via email (src:ns-jda-offer-detail) on 2026-12-16T15:10:00Z</li><li><code>other</code> referral_ask — user via user_chat (src:ns-jda-touch-2026-11-18t15-00-00z) on 2026-11-18T15:00:00Z</li><li><code>other</code> sent — user via user_chat (src:ns-jda-touch-2026-11-20t15-00-00z) on 2026-11-20T15:00:00Z, supersedes #67</li><li><code>other</code> sent — user via user_chat (src:ns-jda-touch-2026-12-15t18-00-00z) on 2026-12-15T18:00:00Z, supersedes #69</li><li><code>other</code> prep_session — user via user_chat (src:ns-jda-prep-2026-12-06t18-00-00z) on 2026-12-06T18:00:00Z, supersedes #76</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Bluebonnet HealthTech" data-role="Entry-Level Data Analyst" data-priority="23.0" data-stage="final">
+              <tr>
+                <td>Bluebonnet HealthTech</td>
+                <td>Entry-Level Data Analyst</td>
+                <td class="num" title="skills 5, experience 4, overall 5">5/4</td>
+                <td>Final</td>
+                <td>Send thank-you notes and wait for the panel decision</td>
+                <td class="num">2</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Healthcare analytics · Austin, TX</p>
+                      <p>local, warm contact, tier A. Careers page: https://careers.example/bluebonnet-healthtech.</p>
+                      <p>Health-data team that hires new graduates into analyst seats.</p>
+                      <p>Fit notes: Healthcare analytics interest plus the capstone charts. Professor Okonkwo is a warm path, not an employee of the company.</p>
+                      <p>Priority score 23.0 from overall fit 5 × company score 4.6.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Adele Okonkwo</strong> · referrer · professor</li><li><strong>Priya Raman</strong> · referrer · alumni</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via user_chat (src:bb-elda-status-discovered) on 2026-11-17T15:00:00Z</li><li><code>status</code> applied — user via application (src:bb-elda-status-applied) on 2026-11-18T15:00:00Z, supersedes #10</li><li><code>status</code> screen — counterparty via email (src:bb-elda-status-screen) on 2026-11-24T15:00:00Z, supersedes #11</li><li><code>status</code> interview — user via user_chat (src:bb-elda-status-interview) on 2026-12-04T15:00:00Z, supersedes #12</li><li><code>status</code> final — counterparty via email (src:bb-elda-status-final) on 2026-12-11T15:00:00Z, supersedes #13</li><li><code>next_step</code> Send thank-you notes and wait for the panel decision — user via user_chat (src:bb-elda-next-step) on 2026-12-11T15:00:00Z</li><li><code>interview</code> held — user via user_chat (src:bb-elda-interview-held) on 2026-12-04T15:00:00Z</li><li><code>other</code> referral_ask — user via user_chat (src:bb-elda-touch-2026-11-19t15-00-00z) on 2026-11-19T15:00:00Z</li><li><code>other</code> meeting — user via user_chat (src:bb-elda-touch-2026-12-04t18-00-00z) on 2026-12-04T18:00:00Z, supersedes #68</li><li><code>other</code> sent — user via user_chat (src:bb-elda-touch-2026-12-09t18-00-00z) on 2026-12-09T18:00:00Z, supersedes #73</li><li><code>other</code> prep_session — user via user_chat (src:bb-elda-prep-2026-12-05t18-00-00z) on 2026-12-05T18:00:00Z, supersedes #74</li><li><code>other</code> prep_session — user via user_chat (src:bb-elda-prep-2026-12-12t18-00-00z) on 2026-12-12T18:00:00Z, supersedes #79</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Bluebonnet HealthTech" data-role="BI Analyst" data-priority="18.4" data-stage="applied">
+              <tr>
+                <td>Bluebonnet HealthTech</td>
+                <td>BI Analyst</td>
+                <td class="num" title="skills 4, experience 3, overall 4">4/3</td>
+                <td>Applied</td>
+                <td>Wait for a recruiter screen</td>
+                <td class="num">1</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Healthcare analytics · Austin, TX</p>
+                      <p>local, warm contact, tier A. Careers page: https://careers.example/bluebonnet-healthtech.</p>
+                      <p>Health-data team that hires new graduates into analyst seats.</p>
+                      <p>Fit notes: Second Bluebonnet role. Still waiting on a screen.</p>
+                      <p>Priority score 18.4 from overall fit 4 × company score 4.6.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Priya Raman</strong> · referrer · alumni</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:bb-bi-status-discovered) on 2026-11-26T15:00:00Z</li><li><code>status</code> applied — user via application (src:bb-bi-status-applied) on 2026-11-27T15:00:00Z, supersedes #35</li><li><code>next_step</code> Wait for a recruiter screen — user via user_chat (src:bb-bi-next-step) on 2026-11-27T15:00:00Z</li><li><code>other</code> sent — user via user_chat (src:bb-bi-touch-2026-11-28t16-00-00z) on 2026-11-28T16:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Hill Country Civic Data" data-role="Data Analyst" data-priority="18.0" data-stage="applied">
+              <tr>
+                <td>Hill Country Civic Data</td>
+                <td>Data Analyst</td>
+                <td class="num" title="skills 5, experience 4, overall 4">5/4</td>
+                <td>Applied</td>
+                <td>Send the capstone portfolio link to Samira El-Sayed</td>
+                <td class="num">1</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Civic analytics · Austin, TX</p>
+                      <p>local, warm contact, tier A. Careers page: https://careers.example/hill-country-civic-data.</p>
+                      <p>Internship employer. Two current postings were found on the careers page, not on the national board sample.</p>
+                      <p>Fit notes: Found on the company careers page during the 2026-12-17 check. Not in the national board sample. Samira El-Sayed is the internship contact.</p>
+                      <p>Priority score 18.0 from overall fit 4 × company score 4.5.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Samira El-Sayed</strong> · referrer · former_colleague</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:hc-da-status-discovered) on 2026-11-30T15:00:00Z</li><li><code>status</code> applied — user via application (src:hc-da-status-applied) on 2026-12-01T15:00:00Z, supersedes #38</li><li><code>next_step</code> Send the capstone portfolio link to Samira El-Sayed — user via user_chat (src:hc-da-next-step) on 2026-12-01T15:00:00Z</li><li><code>other</code> conversation — user via user_chat (src:hc-da-touch-2026-12-01t18-00-00z) on 2026-12-01T18:00:00Z</li><li><code>other</code> waiting — user via user_chat (src:hc-da-touch-2026-12-16t18-00-00z) on 2026-12-16T18:00:00Z, supersedes #71</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Cedar Creek Logistics" data-role="Junior Data Engineer" data-priority="16.8" data-stage="interview">
+              <tr>
+                <td>Cedar Creek Logistics</td>
+                <td>Junior Data Engineer</td>
+                <td class="num" title="skills 4, experience 3, overall 4">4/3</td>
+                <td>Interview</td>
+                <td>Technical interview on 2026-12-21 at 10:00 CT</td>
+                <td class="num">1</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Logistics · Austin, TX</p>
+                      <p>local, tier B. Careers page: https://careers.example/cedar-creek-logistics.</p>
+                      <p>Operations data roles. Local employer, no warm contact yet.</p>
+                      <p>Fit notes: The class ETL README supports the pipeline work. Production-system depth is the gap.</p>
+                      <p>Priority score 16.8 from overall fit 4 × company score 4.2.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Callum Dreher</strong> · interviewer · other</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:cc-jde-status-discovered) on 2026-11-18T15:00:00Z</li><li><code>status</code> applied — user via application (src:cc-jde-status-applied) on 2026-11-19T15:00:00Z, supersedes #17</li><li><code>status</code> screen — counterparty via email (src:cc-jde-status-screen) on 2026-12-01T15:00:00Z, supersedes #18</li><li><code>status</code> interview — counterparty via email (src:cc-jde-status-interview) on 2026-12-12T15:00:00Z, supersedes #19</li><li><code>next_step</code> Technical interview on 2026-12-21 at 10:00 CT — user via user_chat (src:cc-jde-next-step) on 2026-12-12T15:00:00Z</li><li><code>interview</code> scheduled — counterparty via email (src:cc-jde-interview-scheduled) on 2026-12-12T15:00:00Z</li><li><code>other</code> prep_session — user via user_chat (src:cc-jde-prep-2026-11-21t18-00-00z) on 2026-11-21T18:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Lighthouse Education Labs" data-role="Rotational Data Analyst" data-priority="16.0" data-stage="applied">
+              <tr>
+                <td>Lighthouse Education Labs</td>
+                <td>Rotational Data Analyst</td>
+                <td class="num" title="skills 4, experience 4, overall 4">4/4</td>
+                <td>Applied</td>
+                <td>Confirm the portal receipt with Rowan Ellis</td>
+                <td class="num">1</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Education technology · Remote, United States</p>
+                      <p>tier A. Careers page: https://careers.example/lighthouse-education-labs.</p>
+                      <p>Rotational analyst program shared by the university career center.</p>
+                      <p>Fit notes: Career-center submission for a rotational program. Level line matches a new graduate.</p>
+                      <p>Priority score 16.0 from overall fit 4 × company score 4.0.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Rowan Ellis</strong> · referrer · other</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — third_party via portal (src:lh-rot-status-discovered) on 2026-12-01T15:00:00Z</li><li><code>status</code> applied — third_party via application (src:lh-rot-status-applied) on 2026-12-02T15:00:00Z, supersedes #41</li><li><code>next_step</code> Confirm the portal receipt with Rowan Ellis — user via user_chat (src:lh-rot-next-step) on 2026-12-02T15:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Sunbelt Retail Group" data-role="Junior Data Analyst" data-priority="15.2" data-stage="applied">
+              <tr>
+                <td>Sunbelt Retail Group</td>
+                <td>Junior Data Analyst</td>
+                <td class="num" title="skills 4, experience 4, overall 4">4/4</td>
+                <td>Applied</td>
+                <td>Wait to hear whether the family introduction reached the analyst team</td>
+                <td class="num">1</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Retail · Austin, TX</p>
+                      <p>local, warm contact, tier A. Careers page: https://careers.example/sunbelt-retail-group.</p>
+                      <p>Austin headquarters. A family friend works in store operations.</p>
+                      <p>Fit notes: Local headquarters. Theo Marlow is a family friend in store operations.</p>
+                      <p>Priority score 15.2 from overall fit 4 × company score 3.8.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Theo Marlow</strong> · referrer · family</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:sb-jda-status-discovered) on 2026-12-02T15:00:00Z</li><li><code>status</code> applied — user via application (src:sb-jda-status-applied) on 2026-12-03T15:00:00Z, supersedes #44</li><li><code>next_step</code> Wait to hear whether the family introduction reached the analyst team — user via user_chat (src:sb-jda-next-step) on 2026-12-03T15:00:00Z</li><li><code>other</code> sent — user via user_chat (src:sb-jda-touch-2026-12-03t18-00-00z) on 2026-12-03T18:00:00Z</li><li><code>other</code> conversation — user via user_chat (src:sb-jda-touch-2026-12-10t18-00-00z) on 2026-12-10T18:00:00Z, supersedes #72</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Hill Country Civic Data" data-role="Analytics Associate" data-priority="13.5" data-stage="discovered">
+              <tr>
+                <td>Hill Country Civic Data</td>
+                <td>Analytics Associate</td>
+                <td class="num" title="skills 4, experience 3, overall 3">4/3</td>
+                <td>Discovered</td>
+                <td>Decide whether to apply after reading the full posting</td>
+                <td class="num">0</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Civic analytics · Austin, TX</p>
+                      <p>local, warm contact, tier A. Careers page: https://careers.example/hill-country-civic-data.</p>
+                      <p>Internship employer. Two current postings were found on the careers page, not on the national board sample.</p>
+                      <p>Fit notes: Second careers-page posting found on 2026-12-17. Not on the national board sample. Not applied yet.</p>
+                      <p>Priority score 13.5 from overall fit 3 × company score 4.5.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li>No mapped contacts yet.</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:hc-aa-status-discovered) on 2026-12-17T18:00:00Z</li><li><code>next_step</code> Decide whether to apply after reading the full posting — user via user_chat (src:hc-aa-next-step) on 2026-12-17T18:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Cedar Creek Logistics" data-role="Associate Data Analyst" data-priority="12.6" data-stage="discovered">
+              <tr>
+                <td>Cedar Creek Logistics</td>
+                <td>Associate Data Analyst</td>
+                <td class="num" title="skills 3, experience 3, overall 3">3/3</td>
+                <td>Discovered</td>
+                <td>Hold while the junior engineer interview is open</td>
+                <td class="num">0</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Logistics · Austin, TX</p>
+                      <p>local, tier B. Careers page: https://careers.example/cedar-creek-logistics.</p>
+                      <p>Operations data roles. Local employer, no warm contact yet.</p>
+                      <p>Fit notes: Saved from the local careers page. The team already has one active process here.</p>
+                      <p>Priority score 12.6 from overall fit 3 × company score 4.2.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li>No mapped contacts yet.</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:cc-ada-status-discovered) on 2026-12-10T15:00:00Z</li><li><code>next_step</code> Hold while the junior engineer interview is open — user via user_chat (src:cc-ada-next-step) on 2026-12-10T15:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Switchgrass Energy" data-role="Associate BI Developer" data-priority="10.8" data-stage="discovered">
+              <tr>
+                <td>Switchgrass Energy</td>
+                <td>Associate BI Developer</td>
+                <td class="num" title="skills 4, experience 3, overall 3">4/3</td>
+                <td>Discovered</td>
+                <td>Read the posting before adding it to a weekly plan</td>
+                <td class="num">0</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Energy · Austin, TX</p>
+                      <p>local, tier B. Careers page: https://careers.example/switchgrass-energy.</p>
+                      <p>Local energy cooperative with a small analyst team.</p>
+                      <p>Fit notes: Local target. Power BI is only a short class assignment, so the fit stays at 3.</p>
+                      <p>Priority score 10.8 from overall fit 3 × company score 3.6.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li>No mapped contacts yet.</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — user via portal (src:sg-abi-status-discovered) on 2026-12-11T15:00:00Z</li><li><code>next_step</code> Read the posting before adding it to a weekly plan — user via user_chat (src:sg-abi-next-step) on 2026-12-11T15:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Redwood FinTech" data-role="Associate BI Developer" data-priority="10.5" data-stage="screen">
+              <tr>
+                <td>Redwood FinTech</td>
+                <td>Associate BI Developer</td>
+                <td class="num" title="skills 3, experience 3, overall 3">3/3</td>
+                <td>Screen</td>
+                <td>SQL technical screen on Tuesday at 2:00 PM CT</td>
+                <td class="num">1</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Financial technology · Remote, United States</p>
+                      <p>tier B. Careers page: https://careers.example/redwood-fintech.</p>
+                      <p>Remote associate BI seats. Screen the experience line before applying.</p>
+                      <p>Fit notes: Tools match. The domain is new, so the fit stays at 3 until the screen.</p>
+                      <p>Priority score 10.5 from overall fit 3 × company score 3.5.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li><strong>Nico Feld</strong> · recruiter · recruiter</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — bot via portal (src:rw-abi-status-discovered) on 2026-11-24T15:00:00Z</li><li><code>status</code> applied — bot via application (src:rw-abi-status-applied) on 2026-11-25T15:00:00Z, supersedes #27</li><li><code>status</code> screen — counterparty via email (src:rw-abi-status-screen) on 2026-12-10T15:00:00Z, supersedes #28</li><li><code>next_step</code> Wait for the SQL screen time — user via user_chat (src:rw-abi-next-step) on 2026-12-10T15:00:00Z</li><li><code>next_step</code> SQL technical screen on Tuesday at 2:00 PM CT — user via call_log (call-log:redwood:2026-12-18) on 2026-12-18T18:10:00Z, supersedes #30</li><li><code>comp</code> $74,000-$82,000 — counterparty via call_log (call-log:redwood:2026-12-18:comp) on 2026-12-18T18:12:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+            <tbody data-company="Mesa Verde Insurance" data-role="New Grad Data Analyst" data-priority="9.6" data-stage="discovered">
+              <tr>
+                <td>Mesa Verde Insurance</td>
+                <td>New Grad Data Analyst</td>
+                <td class="num" title="skills 3, experience 4, overall 3">3/4</td>
+                <td>Discovered</td>
+                <td>Check the experience line before applying</td>
+                <td class="num">0</td>
+                <td><button type="button" class="unfold" aria-expanded="false">Show dossier</button></td>
+              </tr>
+              <tr class="dossier" hidden>
+                <td colspan="7">
+                  <div class="dossier-grid">
+                    <section>
+                      <h4>Company</h4>
+                      <p>Insurance · Remote, United States</p>
+                      <p>not tagged local or warm. Careers page: not saved.</p>
+                      <p>No program notes yet.</p>
+                      <p>Fit notes: Board result saved for review. Not applied.</p>
+                      <p>Priority score 9.6 from overall fit 3 × company score 3.2.</p>
+                    </section>
+                    <section>
+                      <h4>People</h4>
+                      <ul><li>No mapped contacts yet.</li></ul>
+                    </section>
+                    <section>
+                      <h4>Sourced facts</h4>
+                      <ul class="facts"><li><code>status</code> discovered — bot via portal (src:mv-nga-status-discovered) on 2026-12-12T15:00:00Z</li><li><code>next_step</code> Check the experience line before applying — user via user_chat (src:mv-nga-next-step) on 2026-12-12T15:00:00Z</li></ul>
+                    </section>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            
+    </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Open this file in any browser. Source filters, search, sorting, and dossiers run on this page. Credentials stay in your vault, not in this file.</p>
+  </footer>
+  <script type="application/json" id="dashboard-data">{"funnel_svg": {"all": "\u003csvg viewBox=\"0 0 760 360\" role=\"img\" aria-labelledby=\"funnelTitle\">\u003ctitle id=\"funnelTitle\">Application funnel from discovered through offer, plus rejected and ghosted\u003c/title>\u003ctext class=\"svg-label\" x=\"8\" y=\"28\">Discovered\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"14\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"28\">18\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"28\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"64\">Applied\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"50\" width=\"334\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"476\" y=\"64\">14\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"64\">77.8% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"100\">Screen\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"86\" width=\"143\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"285\" y=\"100\">6\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"100\">42.9% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"136\">Interview\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"122\" width=\"72\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"214\" y=\"136\">3\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"136\">50.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"172\">Final\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"158\" width=\"48\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"190\" y=\"172\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"172\">66.7% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"208\">Offer\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"194\" width=\"24\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"166\" y=\"208\">1\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"208\">50.0% of prior\u003c/text>\u003cline class=\"rule-line\" x1=\"132\" y1=\"234\" x2=\"562\" y2=\"234\">\u003c/line>\u003ctext class=\"svg-label\" x=\"8\" y=\"252\">Rejected\u003c/text>\u003crect class=\"bar bar-rejected\" x=\"132\" y=\"238\" width=\"96\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"238\" y=\"252\">4\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"252\">of applied\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"288\">Ghosted\u003c/text>\u003crect class=\"bar bar-ghosted\" x=\"132\" y=\"274\" width=\"48\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"190\" y=\"288\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"288\">of applied\u003c/text>\u003c/svg>", "user": "\u003csvg viewBox=\"0 0 760 360\" role=\"img\" aria-labelledby=\"funnelTitle\">\u003ctitle id=\"funnelTitle\">Application funnel from discovered through offer, plus rejected and ghosted\u003c/title>\u003ctext class=\"svg-label\" x=\"8\" y=\"28\">Discovered\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"14\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"28\">8\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"28\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"64\">Applied\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"50\" width=\"269\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"411\" y=\"64\">5\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"64\">62.5% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"100\">Screen\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"86\" width=\"108\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"250\" y=\"100\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"100\">40.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"136\">Interview\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"122\" width=\"54\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"196\" y=\"136\">1\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"136\">50.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"172\">Final\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"158\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"172\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"172\">0.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"208\">Offer\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"194\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"208\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"208\">starting point\u003c/text>\u003cline class=\"rule-line\" x1=\"132\" y1=\"234\" x2=\"562\" y2=\"234\">\u003c/line>\u003ctext class=\"svg-label\" x=\"8\" y=\"252\">Rejected\u003c/text>\u003crect class=\"bar bar-rejected\" x=\"132\" y=\"238\" width=\"108\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"250\" y=\"252\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"252\">of applied\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"288\">Ghosted\u003c/text>\u003crect class=\"bar bar-ghosted\" x=\"132\" y=\"274\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"288\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"288\">of applied\u003c/text>\u003c/svg>", "bot": "\u003csvg viewBox=\"0 0 760 360\" role=\"img\" aria-labelledby=\"funnelTitle\">\u003ctitle id=\"funnelTitle\">Application funnel from discovered through offer, plus rejected and ghosted\u003c/title>\u003ctext class=\"svg-label\" x=\"8\" y=\"28\">Discovered\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"14\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"28\">4\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"28\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"64\">Applied\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"50\" width=\"322\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"464\" y=\"64\">3\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"64\">75.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"100\">Screen\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"86\" width=\"108\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"250\" y=\"100\">1\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"100\">33.3% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"136\">Interview\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"122\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"136\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"136\">0.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"172\">Final\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"158\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"172\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"172\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"208\">Offer\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"194\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"208\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"208\">starting point\u003c/text>\u003cline class=\"rule-line\" x1=\"132\" y1=\"234\" x2=\"562\" y2=\"234\">\u003c/line>\u003ctext class=\"svg-label\" x=\"8\" y=\"252\">Rejected\u003c/text>\u003crect class=\"bar bar-rejected\" x=\"132\" y=\"238\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"252\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"252\">of applied\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"288\">Ghosted\u003c/text>\u003crect class=\"bar bar-ghosted\" x=\"132\" y=\"274\" width=\"215\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"357\" y=\"288\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"288\">of applied\u003c/text>\u003c/svg>", "referral": "\u003csvg viewBox=\"0 0 760 360\" role=\"img\" aria-labelledby=\"funnelTitle\">\u003ctitle id=\"funnelTitle\">Application funnel from discovered through offer, plus rejected and ghosted\u003c/title>\u003ctext class=\"svg-label\" x=\"8\" y=\"28\">Discovered\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"14\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"28\">3\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"28\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"64\">Applied\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"50\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"64\">3\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"64\">100.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"100\">Screen\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"86\" width=\"287\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"429\" y=\"100\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"100\">66.7% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"136\">Interview\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"122\" width=\"287\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"429\" y=\"136\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"136\">100.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"172\">Final\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"158\" width=\"287\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"429\" y=\"172\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"172\">100.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"208\">Offer\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"194\" width=\"143\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"285\" y=\"208\">1\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"208\">50.0% of prior\u003c/text>\u003cline class=\"rule-line\" x1=\"132\" y1=\"234\" x2=\"562\" y2=\"234\">\u003c/line>\u003ctext class=\"svg-label\" x=\"8\" y=\"252\">Rejected\u003c/text>\u003crect class=\"bar bar-rejected\" x=\"132\" y=\"238\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"252\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"252\">of applied\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"288\">Ghosted\u003c/text>\u003crect class=\"bar bar-ghosted\" x=\"132\" y=\"274\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"288\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"288\">of applied\u003c/text>\u003c/svg>", "third_party": "\u003csvg viewBox=\"0 0 760 360\" role=\"img\" aria-labelledby=\"funnelTitle\">\u003ctitle id=\"funnelTitle\">Application funnel from discovered through offer, plus rejected and ghosted\u003c/title>\u003ctext class=\"svg-label\" x=\"8\" y=\"28\">Discovered\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"14\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"28\">3\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"28\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"64\">Applied\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"50\" width=\"430\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"572\" y=\"64\">3\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"64\">100.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"100\">Screen\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"86\" width=\"143\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"285\" y=\"100\">1\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"100\">33.3% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"136\">Interview\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"122\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"136\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"136\">0.0% of prior\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"172\">Final\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"158\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"172\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"172\">starting point\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"208\">Offer\u003c/text>\u003crect class=\"bar bar-progress\" x=\"132\" y=\"194\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"208\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"208\">starting point\u003c/text>\u003cline class=\"rule-line\" x1=\"132\" y1=\"234\" x2=\"562\" y2=\"234\">\u003c/line>\u003ctext class=\"svg-label\" x=\"8\" y=\"252\">Rejected\u003c/text>\u003crect class=\"bar bar-rejected\" x=\"132\" y=\"238\" width=\"287\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"429\" y=\"252\">2\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"252\">of applied\u003c/text>\u003ctext class=\"svg-label\" x=\"8\" y=\"288\">Ghosted\u003c/text>\u003crect class=\"bar bar-ghosted\" x=\"132\" y=\"274\" width=\"4\" height=\"16\">\u003c/rect>\u003ctext class=\"svg-count\" x=\"146\" y=\"288\">0\u003c/text>\u003ctext class=\"svg-note\" x=\"610\" y=\"288\">of applied\u003c/text>\u003c/svg>"}, "funnel_rows": {"all": "\u003ctr>\u003ctd>Discovered\u003c/td>\u003ctd class=\"num\">18\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Applied\u003c/td>\u003ctd class=\"num\">14\u003c/td>\u003ctd class=\"num\">77.8%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Screen\u003c/td>\u003ctd class=\"num\">6\u003c/td>\u003ctd class=\"num\">42.9%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Interview\u003c/td>\u003ctd class=\"num\">3\u003c/td>\u003ctd class=\"num\">50.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Final\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">66.7%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Offer\u003c/td>\u003ctd class=\"num\">1\u003c/td>\u003ctd class=\"num\">50.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Rejected\u003c/td>\u003ctd class=\"num\">4\u003c/td>\u003ctd class=\"num\">28.6%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Ghosted\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">14.3%\u003c/td>\u003c/tr>", "user": "\u003ctr>\u003ctd>Discovered\u003c/td>\u003ctd class=\"num\">8\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Applied\u003c/td>\u003ctd class=\"num\">5\u003c/td>\u003ctd class=\"num\">62.5%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Screen\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">40.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Interview\u003c/td>\u003ctd class=\"num\">1\u003c/td>\u003ctd class=\"num\">50.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Final\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Offer\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Rejected\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">40.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Ghosted\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>", "bot": "\u003ctr>\u003ctd>Discovered\u003c/td>\u003ctd class=\"num\">4\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Applied\u003c/td>\u003ctd class=\"num\">3\u003c/td>\u003ctd class=\"num\">75.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Screen\u003c/td>\u003ctd class=\"num\">1\u003c/td>\u003ctd class=\"num\">33.3%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Interview\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Final\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Offer\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Rejected\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Ghosted\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">66.7%\u003c/td>\u003c/tr>", "referral": "\u003ctr>\u003ctd>Discovered\u003c/td>\u003ctd class=\"num\">3\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Applied\u003c/td>\u003ctd class=\"num\">3\u003c/td>\u003ctd class=\"num\">100.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Screen\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">66.7%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Interview\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">100.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Final\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">100.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Offer\u003c/td>\u003ctd class=\"num\">1\u003c/td>\u003ctd class=\"num\">50.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Rejected\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Ghosted\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>", "third_party": "\u003ctr>\u003ctd>Discovered\u003c/td>\u003ctd class=\"num\">3\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Applied\u003c/td>\u003ctd class=\"num\">3\u003c/td>\u003ctd class=\"num\">100.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Screen\u003c/td>\u003ctd class=\"num\">1\u003c/td>\u003ctd class=\"num\">33.3%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Interview\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Final\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Offer\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">\u2014\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Rejected\u003c/td>\u003ctd class=\"num\">2\u003c/td>\u003ctd class=\"num\">66.7%\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Ghosted\u003c/td>\u003ctd class=\"num\">0\u003c/td>\u003ctd class=\"num\">0.0%\u003c/td>\u003c/tr>"}}</script>
+  <script>
+    const payload = JSON.parse(document.getElementById("dashboard-data").textContent);
+    const chart = document.getElementById("funnel-chart");
+    const funnelBody = document.getElementById("funnel-body");
+    document.querySelectorAll("[data-source]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const source = button.getAttribute("data-source");
+        chart.innerHTML = payload.funnel_svg[source] || "";
+        funnelBody.innerHTML = payload.funnel_rows[source] || "";
+        document.querySelectorAll("[data-source]").forEach((other) => {
+          other.setAttribute("aria-checked", other === button ? "true" : "false");
+        });
+      });
+    });
+    const search = document.getElementById("pipeline-search");
+    const table = document.getElementById("pipeline");
+    function pipelineBodies() {
+      return Array.from(table.querySelectorAll("tbody"));
+    }
+    if (search) {
+      search.addEventListener("input", () => {
+        const query = search.value.trim().toLowerCase();
+        pipelineBodies().forEach((body) => {
+          const haystack = (body.dataset.company + " " + body.dataset.role).toLowerCase();
+          body.hidden = query.length > 0 && !haystack.includes(query);
+        });
+      });
+    }
+    document.querySelectorAll("#pipeline thead th[data-sort]").forEach((header) => {
+      header.style.cursor = "pointer";
+      header.addEventListener("click", () => {
+        const key = header.getAttribute("data-sort");
+        const bodies = pipelineBodies();
+        const direction = header.dataset.dir === "asc" ? "desc" : "asc";
+        document.querySelectorAll("#pipeline thead th").forEach((item) => delete item.dataset.dir);
+        header.dataset.dir = direction;
+        bodies.sort((left, right) => {
+          const a = key === "priority" ? parseFloat(left.dataset.priority || "0") : (left.dataset[key] || "").toLowerCase();
+          const b = key === "priority" ? parseFloat(right.dataset.priority || "0") : (right.dataset[key] || "").toLowerCase();
+          if (a < b) return direction === "asc" ? -1 : 1;
+          if (a > b) return direction === "asc" ? 1 : -1;
+          return 0;
+        });
+        bodies.forEach((body) => table.appendChild(body));
+      });
+    });
+    document.querySelectorAll(".unfold").forEach((button) => {
+      button.addEventListener("click", () => {
+        const dossier = button.closest("tbody").querySelector(".dossier");
+        const open = dossier.hasAttribute("hidden");
+        if (open) {
+          dossier.removeAttribute("hidden");
+        } else {
+          dossier.setAttribute("hidden", "");
+        }
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.textContent = open ? "Hide dossier" : "Show dossier";
+      });
+    });
+    const themeButton = document.getElementById("theme-toggle");
+    const root = document.documentElement;
+    themeButton.addEventListener("click", () => {
+      const current = root.getAttribute("data-theme")
+        || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const next = current === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    });
+  </script>
+</body>
+</html>

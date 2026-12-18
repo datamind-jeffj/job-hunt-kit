@@ -1,0 +1,50 @@
+{
+  "id": "custom",
+  "label": "Custom",
+  "archive_subfolders": [
+    {"name": "10-job-history", "evidence_type": "job_history", "guidance": "Work history you choose to keep."},
+    {"name": "20-education", "evidence_type": "education", "guidance": "Education you choose to keep."},
+    {"name": "30-projects-and-papers", "evidence_type": "project", "guidance": "Projects and papers you choose to keep."},
+    {"name": "40-recommendations-and-references", "evidence_type": "recommendation", "guidance": "Recommendations you choose to keep."},
+    {"name": "50-certifications-and-training", "evidence_type": "certification", "guidance": "Certificates you choose to keep."},
+    {"name": "60-portfolio-and-publications", "evidence_type": "portfolio", "guidance": "Portfolio pieces you choose to keep."},
+    {"name": "70-awards-and-activities", "evidence_type": "award", "guidance": "Awards and activities you choose to keep."},
+    {"name": "90-private", "evidence_type": null, "private": true, "guidance": "Sensitive files. Never indexed."}
+  ],
+  "extra_archive_subfolders": [],
+  "questionnaire": [
+    {"id": "define", "section": "persona", "prompt": "Describe the search in your own words. Add or delete questions in this preset."}
+  ],
+  "search_setup_questions": [
+    {"id": "targets", "prompt": "Which titles, locations, and exclusions should the first saved search use?"},
+    {"id": "network", "prompt": "Who do you know, and which local employers matter?"}
+  ],
+  "level_calibration": {
+    "experience_ceiling_years": null,
+    "level_cues": [],
+    "exclude_title_terms": [],
+    "notes": "User-defined. This preset does not assume a career stage."
+  },
+  "company_network_focus": ["Whatever the user lists in profile.json"],
+  "resume_section_order": ["Summary", "Experience", "Skills", "Education"],
+  "okr_defaults": [
+    {"metric_key": "custom_weekly_actions", "objective": "A weekly goal you define", "key_result": "Custom weekly actions", "weekly_target": 5, "overall_target": 20}
+  ],
+  "dashboard_emphasis": ["custom_weekly_actions"],
+  "fit_weights": {"skills": 0.34, "experience": 0.33, "company": 0.33},
+  "search_wizard_default": false,
+  "modules_default": {
+    "ats_resume_builder": true,
+    "job_discovery": true,
+    "anti_bot": false,
+    "linkedin_networking": false,
+    "inbox_triage": true,
+    "interview_prep": true,
+    "search_setup_wizard": false,
+    "weekly_okr_review": true,
+    "local_search_helper": false,
+    "third_party_attribution": false,
+    "mobile_call_logging": false
+  },
+  "expected_evidence": []
+}
