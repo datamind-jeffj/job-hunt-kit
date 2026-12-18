@@ -2,6 +2,8 @@
 
 Find roles and score them on two axes. Ongoing scans use the locked searches, the target-company list, and the enabled `search_queue` rows from the search-setup wizard. They do not freestyle a new query.
 
+The first job-search list, including mid-onboarding title discovery, can be a generic web search or Google for jobs matching the titles under discussion. Open each hit. Skip 404 or 410 pages. On an aggregator listing, treat the listed employer and salary with caution: the description may name a different employer. That first search also starts setting up the job-search sites on the agent's computer. Later searches on LinkedIn, Indeed, and the other boards run signed in.
+
 ## What to run
 
 On demand, for each `search_queue` row with `enabled=1`:
@@ -11,7 +13,7 @@ On demand, for each `search_queue` row with `enabled=1`:
 - Stamp `last_run_at`. Record how many postings came back.
 - Skip rows with `test_status` of `failed` or `blocked`. Those stay in the queue with their notes so the user can see them in `v_search_queue_status`.
 
-Channel ideas, when the user wants a fresh exploratory pass during setup (not during a routine scan): direct career pages, ATS boards, and narrow `site:` queries such as `site:boards.greenhouse.io`, `site:jobs.lever.co`, `site:jobs.ashbyhq.com`, and `site:jobs.smartrecruiters.com`. If a host blocks the cloud IP, switch to `scripts/local_board_export.py` on the user's computer. Do not keep requesting a blocked page.
+Channel ideas, when the user wants a fresh exploratory pass during setup (not during a routine scan): a generic web search or Google, direct career pages, ATS boards, and narrow `site:` queries such as `site:boards.greenhouse.io`, `site:jobs.lever.co`, `site:jobs.ashbyhq.com`, and `site:jobs.smartrecruiters.com`. LinkedIn, Indeed, and the other job sites need to be signed in. If a host blocks the cloud IP, switch to `scripts/local_board_export.py` on the user's computer. Do not keep requesting a blocked page. Open each posting and skip 404 or 410 pages. On an aggregator listing, treat the listed employer and salary with caution.
 
 ## Two-axis score
 

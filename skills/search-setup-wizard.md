@@ -2,6 +2,8 @@
 
 Coach the user into a small set of searches that match their archive and their own corrections. The procedure is `prompts/search-setup-wizard.md`. This file is the operator's checklist. Apply to nothing while it runs.
 
+If titles were still unknown during onboarding, section 4 of the questionnaire already ran a live title-discovery fallback. Reuse the titles the user confirmed. The first exploratory list can be a generic web search or Google. Later board searches run signed in on the agent's computer.
+
 Level rules, title cues, and the default on/off switch come from the active preset (`search_wizard_default`, `level_calibration`, `search_setup_questions`, `company_network_focus`). A null experience ceiling means you do not apply a year cutoff. Empty cues mean you do not flag level traps.
 
 ## Step 1 — Archive read and dialogue
