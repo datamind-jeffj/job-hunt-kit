@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Build a real job-search workspace after the user names a folder.
+
+The coach bot runs these commands. The user does not need git.
+Passwords are refused. The vault list stores site, username, and vault
+item name only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from archive.archive_indexer import index_archive  # noqa: E402
+from dashboard.build_dashboard import build_dashboard  # noqa: E402
+from install import build_workspace  # noqa: E402
+
+PENDING_NAME = "Pending interview"
+PENDING_EMAIL = "pending@example.com"
+SECRET_KEYS = {"password", "passwd", "secret", "token", "passphrase", "api_key"}
+DEMO_MARKERS = ("Jordan Morales", "Casey Nguyen", "Northstar Analytics", "Lantern Library Cooperative")
+VAULT_HEADER = """# Job-site logins
+
+Passwords live in the Vault. This file lists the accounts only.
+Do not write a password, recovery code, or government ID here.
+
+| Site | Username | Vault item | Status |
+| --- | --- | --- | --- |
+"""
+
+
+def fail(message: str) -> None:
+    raise SystemExit(message)
+
+
+def workspace_path(raw: str) -> Path:
+    path = Path(raw).expanduser().resolve()
+    blocked = {ROOT.resolve(), Path.home().resolve(), Path(path.anchor).resolve()}
+    if path in blocked:
+        fail(f"Refusing to use {path} as the job folder.")
+    demo = (ROOT / "examples" / "demo-recent-grad").resolve()
+    fresh = (ROOT / "examples" / "fresh-bot").resolve()
+    if path == demo or demo in path.parents or path == fresh or fresh in path.parents:
+        fail("Refusing to build a real search inside the sample folders.")
+    return path
+
+
+def reject_secrets(payload: object, trail: str = "answers") -> None:
+    if isinstance(payload, dict):
+        for key, value in payload.items():
+            if str(key).lower() in SECRET_KEYS:
+                fail(f"{trail}.{key} is a secret. Store it in the Vault, not in a file.")
+            reject_secrets(value, f"{trail}.{key}")
+    elif isinstance(payload, list):
+        for index, value in enumerate(payload):
+            reject_secrets(value, f"{trail}[{index}]")
+
+
+def answers_path(workspace: Path) -> Path:
+    return workspace / "setup-answers.json"
+
+
+def load_answers(workspace: Path) -> dict:
+    path = answers_path(workspace)
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        fail("setup-answers.json must be an object.")
+    reject_secrets(data)
+    return data
+
+
+def save_answers(workspace: Path, answers: dict) -> None:
+    reject_secrets(answers)
+    answers_path(workspace).write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
+
+
+def vault_path(workspace: Path) -> Path:
+    return workspace / "vault-logins.md"
+
+
+def ensure_vault_list(workspace: Path) -> Path:
+    path = vault_path(workspace)
+    if not path.is_file():
+        path.write_text(VAULT_HEADER, encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
+    lowered = text.lower()
+    if "password:" in lowered or "| password |" in lowered:
+        fail("vault-logins.md must not contain a password column or a password line.")
+    return path
+
+
+def rebuild(workspace: Path) -> None:
+    db_path = workspace / "db" / "jobs.db"
+    profile = workspace / "profile.json"
+    dashboard = workspace / "dashboard" / "index.html"
+    index_archive(workspace / "career-archive", db_path, workspace)
+    build_dashboard(db_path, dashboard, profile)
+    if not dashboard.is_file():
+        fail(f"Dashboard did not land at {dashboard}.")
+
+
+def scan_demo_leak(workspace: Path) -> None:
+    for path in workspace.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in {".json", ".md", ".html", ".txt"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for marker in DEMO_MARKERS:
+            if marker in text:
+                fail(f"Sample data leaked into {path.name}: {marker}")
+
+
+def cmd_check() -> int:
+    if sys.version_info < (3, 10):
+        fail("Python 3.10 or newer is required.")
+    print(f"PYTHON_OK {sys.version_info.major}.{sys.version_info.minor}")
+    print(f"KIT {ROOT}")
+    return 0
+
+
+def cmd_init(workspace: Path) -> int:
+    workspace.mkdir(parents=True, exist_ok=True)
+    (workspace / "inbox").mkdir(exist_ok=True)
+    answers = load_answers(workspace)
+    config = {
+        "full_name": answers.get("full_name") or PENDING_NAME,
+        "primary_email": answers.get("primary_email") or PENDING_EMAIL,
+        "workspace_path": str(workspace),
+        "archetype": answers.get("archetype") or "custom",
+        "launch_search_wizard": False,
+    }
+    for key in (
+        "city",
+        "state",
+        "phone",
+        "linkedin_url",
+        "target_roles",
+        "career_level",
+        "comp_floor",
+        "work_modes",
+        "geography",
+        "must_have_skills",
+        "voice",
+    ):
+        if key in answers:
+            config[key] = answers[key]
+    build_workspace(config, ROOT, interactive=False)
+    ensure_vault_list(workspace)
+    scan_demo_leak(workspace)
+    print(f"WORKSPACE {workspace}")
+    print(f"DASHBOARD {workspace / 'dashboard' / 'index.html'}")
+    print(f"INBOX {workspace / 'inbox'}")
+    print(f"VAULT_LIST {vault_path(workspace)}")
+    print("INIT_OK")
+    return 0
+
+
+def copy_into_inbox(source: Path, inbox: Path) -> int:
+    if not source.exists():
+        fail(f"Nothing to ingest at {source}.")
+    copied = 0
+    files = [source] if source.is_file() else [path for path in source.rglob("*") if path.is_file()]
+    for path in files:
+        if path.name.startswith("."):
+            continue
+        relative = path.name if source.is_file() else path.relative_to(source)
+        destination = inbox / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            stem = destination.stem
+            suffix = destination.suffix
+            n = 2
+            while destination.exists():
+                destination = destination.with_name(f"{stem}-{n}{suffix}")
+                n += 1
+        shutil.copy2(path, destination)
+        if destination.stat().st_size != path.stat().st_size:
+            fail(f"Copy size mismatch for {path.name}.")
+        copied += 1
+    return copied
+
+
+def cmd_ingest(workspace: Path, source: Path) -> int:
+    if not (workspace / "db" / "jobs.db").is_file():
+        fail("Run init before ingest.")
+    inbox = workspace / "inbox"
+    inbox.mkdir(exist_ok=True)
+    source = source.expanduser().resolve()
+    if source == inbox.resolve():
+        copied = sum(1 for path in inbox.rglob("*") if path.is_file())
+    else:
+        copied = copy_into_inbox(source, inbox)
+    archive_inbox = workspace / "career-archive" / "00-inbox"
+    archive_inbox.mkdir(parents=True, exist_ok=True)
+    for path in inbox.rglob("*"):
+        if not path.is_file():
+            continue
+        destination = archive_inbox / path.relative_to(inbox)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+        if destination.stat().st_size != path.stat().st_size:
+            fail(f"Archive copy size mismatch for {path.name}.")
+    rebuild(workspace)
+    scan_demo_leak(workspace)
+    print(f"INGESTED {copied}")
+    print("INGEST_OK")
+    return 0
+
+
+def cmd_apply(workspace: Path, answers_file: Path) -> int:
+    incoming = json.loads(answers_file.read_text(encoding="utf-8"))
+    if not isinstance(incoming, dict):
+        fail("Answers file must be a JSON object.")
+    reject_secrets(incoming)
+    merged = load_answers(workspace)
+    merged.update(incoming)
+    save_answers(workspace, merged)
+    if not merged.get("full_name") or not merged.get("primary_email"):
+        print("ANSWERS_SAVED")
+        print("Need full_name and primary_email before the profile is final.")
+        return 0
+    config = dict(merged)
+    config["workspace_path"] = str(workspace)
+    config.setdefault("archetype", "custom")
+    build_workspace(config, ROOT, interactive=False)
+    ensure_vault_list(workspace)
+    rebuild(workspace)
+    scan_demo_leak(workspace)
+    profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
+    if "password" in profile:
+        fail("profile.json contains a password field.")
+    print(f"PROFILE {profile['identity']['full_name']}")
+    print("ANSWERS_OK")
+    return 0
+
+
+def cmd_vault(workspace: Path, site: str, username: str, vault_item: str, status: str) -> int:
+    if not site.strip() or not username.strip() or not vault_item.strip():
+        fail("Site, username, and vault item are required.")
+    blob = " ".join([site, username, vault_item, status]).lower()
+    if "password" in blob or "passwd" in blob:
+        fail("Do not put a password in the vault list.")
+    path = ensure_vault_list(workspace)
+    row = f"| {site.strip()} | {username.strip()} | {vault_item.strip()} | {status.strip() or 'stored'} |"
+    text = path.read_text(encoding="utf-8")
+    if row in text:
+        print("VAULT_ROW_EXISTS")
+        return 0
+    path.write_text(text.rstrip() + "\n" + row + "\n", encoding="utf-8")
+    ensure_vault_list(workspace)
+    print(f"VAULT_LIST {path}")
+    print("VAULT_OK")
+    return 0
+
+
+def cmd_status(workspace: Path) -> int:
+    profile_path = workspace / "profile.json"
+    if not profile_path.is_file():
+        fail("This folder has not been initialized.")
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    name = (profile.get("identity") or {}).get("full_name") or ""
+    stage = "interview" if name == PENDING_NAME else "ready"
+    print(f"STAGE {stage}")
+    print(f"NAME {name}")
+    print(f"DASHBOARD {workspace / 'dashboard' / 'index.html'}")
+    print(f"VAULT_LIST {vault_path(workspace)}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Coach setup for a real job-search folder.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("check")
+    init = sub.add_parser("init")
+    init.add_argument("--workspace", required=True)
+    ingest = sub.add_parser("ingest")
+    ingest.add_argument("--workspace", required=True)
+    ingest.add_argument("--source", required=True)
+    apply_cmd = sub.add_parser("apply-answers")
+    apply_cmd.add_argument("--workspace", required=True)
+    apply_cmd.add_argument("--answers", required=True)
+    vault = sub.add_parser("vault-record")
+    vault.add_argument("--workspace", required=True)
+    vault.add_argument("--site", required=True)
+    vault.add_argument("--username", required=True)
+    vault.add_argument("--vault-item", required=True)
+    vault.add_argument("--status", default="stored")
+    status = sub.add_parser("status")
+    status.add_argument("--workspace", required=True)
+    args = parser.parse_args(argv)
+    if args.command == "check":
+        return cmd_check()
+    workspace = workspace_path(args.workspace)
+    if args.command == "init":
+        return cmd_init(workspace)
+    if args.command == "ingest":
+        return cmd_ingest(workspace, Path(args.source))
+    if args.command == "apply-answers":
+        return cmd_apply(workspace, Path(args.answers))
+    if args.command == "vault-record":
+        return cmd_vault(workspace, args.site, args.username, args.vault_item, args.status)
+    if args.command == "status":
+        return cmd_status(workspace)
+    fail(f"Unknown command {args.command}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

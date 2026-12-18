@@ -65,16 +65,23 @@ Phone and car views on Grok Bot read the same figures after a triage or a call l
 
 ## Five-minute quickstart
 
-Requires Python 3.10 or newer. No packages to install.
+A new Grok bot can do the setup. Paste `prompts/grok-bot.md` into the bot, then say:
 
-On a Windows PC that does not have the kit yet, download the installer and run it. It clones the public repository, checks for Python 3.10 or newer, and runs the fresh-bot setup sequence. It does not read a mailbox.
-
-```powershell
-irm https://raw.githubusercontent.com/datamind-jeffj/job-hunt-kit/main/scripts/Install-JobHuntKit.ps1 -OutFile $env:TEMP\Install-JobHuntKit.ps1
-powershell -ExecutionPolicy Bypass -File $env:TEMP\Install-JobHuntKit.ps1
+```text
+i need a new job - download and install https://github.com/datamind-jeffj/job-hunt-kit
 ```
 
-The default repository is `https://github.com/datamind-jeffj/job-hunt-kit.git`. The default folder is `%USERPROFILE%\job-hunt-kit`. Pass `-Destination` to choose another folder, `-Sequence demo` to build the Jordan Morales showcase, or `-Sequence both` to run the fresh sequence and then the showcase. From a checkout you already have, run `powershell -ExecutionPolicy Bypass -File .\scripts\Install-JobHuntKit.ps1`.
+The bot acts as the job coach. It asks once for permanent permission to save files and use the Vault. It installs Python 3.10 or newer when the PC does not have it, and it downloads the kit. You create a folder and send the path. The bot builds the tracker, copies your career files in, builds the dashboard, interviews you, and writes job-site account names to `vault-logins.md`. Passwords stay in the Vault.
+
+On a Windows PC, the same start is one downloaded file. Git is not required:
+
+```text
+https://github.com/datamind-jeffj/job-hunt-kit/raw/main/scripts/Start-JobHunt.cmd
+```
+
+Download `Start-JobHunt.cmd` and open it. It fetches `scripts/Start-JobHunt.ps1`, installs Python if needed, and prints `KIT_READY`. Then give the coach the folder path.
+
+A machine that already has Git and Python can clone the kit and run `python3 install.py`. `scripts/Install-JobHuntKit.ps1` is the sample-test installer. Its default sequence builds the fictional Casey Nguyen workspace, which is the empty-context check, and it does not set up a real search.
 
 From a checkout, the same manual path is:
 
