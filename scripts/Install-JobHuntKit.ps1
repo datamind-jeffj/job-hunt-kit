@@ -4,9 +4,11 @@
   Download job-hunt-kit and run a clean local setup.
 
 .DESCRIPTION
+  SAMPLE TEST ONLY. This is not the real job-folder setup.
   Clones the public repository into a folder on this PC, checks for
-  Python 3.10 or newer, and runs the fresh-bot setup sequence. The
-  script does not read a mailbox, calendar, or vault.
+  Python 3.10 or newer, and runs the fictional fresh-bot sequence.
+  For a real search, use scripts/Start-JobHunt.ps1 and the coach prompt.
+  The script does not read a mailbox, calendar, or vault.
 
   From a PC that does not have the kit yet:
 
@@ -151,8 +153,12 @@ function Ensure-Repository {
     $git = Get-Command git -ErrorAction SilentlyContinue
     if ($git) {
         Write-Step "cloning $Url"
-        & git clone --branch main --single-branch $Url $Folder
-        if ($LASTEXITCODE -ne 0) {
+        $previous = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        & git clone --branch main --single-branch $Url $Folder 2>&1 | ForEach-Object { Write-Host "$_" }
+        $cloneExit = $LASTEXITCODE
+        $ErrorActionPreference = $previous
+        if ($cloneExit -ne 0) {
             throw "git clone failed. Confirm that $Url exists and that this PC can reach it."
         }
         return
@@ -172,6 +178,8 @@ function Open-Dashboard {
     Write-Host "Dashboard: $Path"
 }
 
+Write-Host "SAMPLE TEST ONLY. This run builds the fictional Casey Nguyen workspace."
+Write-Host "For a real job folder, use scripts/Start-JobHunt.ps1."
 $python = Find-Python
 Write-Step "using $($python.Exe) $($python.Prefix -join ' ')"
 Ensure-Repository -Url $RepositoryUrl -Folder $Destination

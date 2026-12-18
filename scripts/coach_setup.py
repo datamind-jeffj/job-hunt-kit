@@ -18,12 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from archive.archive_indexer import index_archive  # noqa: E402
+from archive.archive_indexer import index_archive, read_document  # noqa: E402
 from dashboard.build_dashboard import build_dashboard  # noqa: E402
-from install import build_workspace  # noqa: E402
+from install import ats_parse_check, build_workspace  # noqa: E402
 
-PENDING_NAME = "Pending interview"
+PENDING_NAME = "Setup in progress"
 PENDING_EMAIL = "pending@example.com"
+RESUME_SUFFIXES = {".pdf", ".docx", ".md", ".txt"}
 SECRET_KEYS = {"password", "passwd", "secret", "token", "passphrase", "api_key"}
 DEMO_MARKERS = ("Jordan Morales", "Casey Nguyen", "Northstar Analytics", "Lantern Library Cooperative")
 VAULT_HEADER = """# Job-site logins
@@ -108,14 +109,127 @@ def rebuild(workspace: Path) -> None:
         fail(f"Dashboard did not land at {dashboard}.")
 
 
+def kit_checkouts(workspace: Path) -> list[Path]:
+    found = []
+    for path in [workspace, *workspace.iterdir()] if workspace.is_dir() else []:
+        if path.is_dir() and (path / "install.py").is_file() and (path / "scripts" / "coach_setup.py").is_file():
+            found.append(path.resolve())
+    return found
+
+
 def scan_demo_leak(workspace: Path) -> None:
+    skip = kit_checkouts(workspace)
     for path in workspace.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in {".json", ".md", ".html", ".txt"}:
+            continue
+        resolved = path.resolve()
+        if any(resolved == root or root in resolved.parents for root in skip):
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for marker in DEMO_MARKERS:
             if marker in text:
                 fail(f"Sample data leaked into {path.name}: {marker}")
+
+
+def looks_like_resume(path: Path) -> bool:
+    if path.suffix.lower() not in RESUME_SUFFIXES:
+        return False
+    name = path.name.lower()
+    return "resume" in name or "résumé" in name or name.startswith("cv") or "curriculum" in name
+
+
+def suggest_identity(text: str) -> dict:
+    suggestion = {}
+    email = re_search_email(text)
+    if email:
+        suggestion["primary_email"] = email
+    for raw in text.splitlines():
+        line = re_clean(raw)
+        if not line or "@" in line or any(char.isdigit() for char in line):
+            continue
+        words = line.split()
+        if 2 <= len(words) <= 4 and len(line) <= 60 and all(word[:1].isalpha() for word in words):
+            suggestion["full_name"] = line
+            break
+    return suggestion
+
+
+def re_clean(value: str) -> str:
+    return " ".join(value.replace("\u00a0", " ").split())
+
+
+def re_search_email(text: str) -> str:
+    import re
+
+    match = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
+    return match.group(0) if match else ""
+
+
+def promote_resume(workspace: Path) -> dict | None:
+    master = workspace / "resumes" / "master"
+    master.mkdir(parents=True, exist_ok=True)
+    existing = [path for path in master.iterdir() if path.is_file()]
+    if existing:
+        return ats_parse_check(existing[0])
+    candidates = []
+    for folder in (workspace / "inbox", workspace / "career-archive" / "00-inbox"):
+        if folder.is_dir():
+            candidates.extend(path for path in folder.rglob("*") if path.is_file() and looks_like_resume(path))
+    if not candidates:
+        return None
+    source = sorted(candidates, key=lambda path: path.name.lower())[0]
+    destination = master / source.name
+    shutil.copy2(source, destination)
+    if destination.stat().st_size != source.stat().st_size:
+        fail(f"Resume copy size mismatch for {source.name}.")
+    return ats_parse_check(destination)
+
+
+def apply_resume_suggestion(workspace: Path) -> None:
+    master = workspace / "resumes" / "master"
+    files = [path for path in master.iterdir() if path.is_file()] if master.is_dir() else []
+    if not files:
+        return
+    text, _mode = read_document(files[0])
+    suggestion = suggest_identity(text)
+    if not suggestion:
+        return
+    profile_path = workspace / "profile.json"
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    identity = profile.setdefault("identity", {})
+    changed = False
+    if suggestion.get("full_name") and identity.get("full_name") in {None, "", PENDING_NAME, "Pending interview"}:
+        identity["full_name"] = suggestion["full_name"]
+        changed = True
+    if suggestion.get("primary_email") and identity.get("primary_email") in {None, "", PENDING_EMAIL}:
+        identity["primary_email"] = suggestion["primary_email"]
+        if not identity.get("fallback_email") or identity.get("fallback_email") == PENDING_EMAIL:
+            identity["fallback_email"] = suggestion["primary_email"]
+        changed = True
+    if changed:
+        profile["identity_unconfirmed"] = True
+        profile_path.write_text(json.dumps(profile, indent=2) + "\n", encoding="utf-8")
+
+
+def write_report(workspace: Path, resume_report: dict | None) -> None:
+    index_path = workspace / "career-archive" / "archive-index.json"
+    documents = 0
+    claims = 0
+    if index_path.is_file():
+        payload = json.loads(index_path.read_text(encoding="utf-8"))
+        documents = int(payload.get("document_count") or 0)
+        claims = sum(len(item.get("claims") or []) for item in payload.get("documents") or [])
+    profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
+    report = {
+        "workspace": str(workspace),
+        "archetype": profile.get("archetype"),
+        "documents_indexed": documents,
+        "claims_indexed": claims,
+        "resume_check": resume_report,
+        "identity_unconfirmed": bool(profile.get("identity_unconfirmed")),
+        "smoke": "ok",
+    }
+    (workspace / "setup-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 def cmd_check() -> int:
@@ -154,6 +268,7 @@ def cmd_init(workspace: Path) -> int:
             config[key] = answers[key]
     build_workspace(config, ROOT, interactive=False)
     ensure_vault_list(workspace)
+    write_report(workspace, None)
     scan_demo_leak(workspace)
     print(f"WORKSPACE {workspace}")
     print(f"DASHBOARD {workspace / 'dashboard' / 'index.html'}")
@@ -163,15 +278,45 @@ def cmd_init(workspace: Path) -> int:
     return 0
 
 
-def copy_into_inbox(source: Path, inbox: Path) -> int:
+def user_files(source: Path, workspace: Path) -> list[Path]:
+    if source.is_file():
+        return [source]
+    skip_roots = kit_checkouts(workspace)
+    owned = {
+        "db",
+        "career-archive",
+        "dashboard",
+        "inbox",
+        "prep",
+        "resumes",
+        "rules",
+        "searches",
+        "sync",
+    }
+    files = []
+    if source.resolve() == workspace.resolve():
+        candidates = [path for path in source.iterdir() if path.is_file()]
+    else:
+        candidates = [path for path in source.rglob("*") if path.is_file()]
+    for path in candidates:
+        resolved = path.resolve()
+        if any(resolved == root or root in resolved.parents for root in skip_roots):
+            continue
+        if source.resolve() == workspace.resolve() and path.name in owned:
+            continue
+        files.append(path)
+    return files
+
+
+def copy_into_inbox(source: Path, inbox: Path, workspace: Path) -> int:
     if not source.exists():
         fail(f"Nothing to ingest at {source}.")
     copied = 0
-    files = [source] if source.is_file() else [path for path in source.rglob("*") if path.is_file()]
+    files = user_files(source, workspace)
     for path in files:
         if path.name.startswith("."):
             continue
-        relative = path.name if source.is_file() else path.relative_to(source)
+        relative = path.name if source.is_file() or source.resolve() == workspace.resolve() else path.relative_to(source)
         destination = inbox / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists():
@@ -197,7 +342,7 @@ def cmd_ingest(workspace: Path, source: Path) -> int:
     if source == inbox.resolve():
         copied = sum(1 for path in inbox.rglob("*") if path.is_file())
     else:
-        copied = copy_into_inbox(source, inbox)
+        copied = copy_into_inbox(source, inbox, workspace)
     archive_inbox = workspace / "career-archive" / "00-inbox"
     archive_inbox.mkdir(parents=True, exist_ok=True)
     for path in inbox.rglob("*"):
@@ -208,9 +353,14 @@ def cmd_ingest(workspace: Path, source: Path) -> int:
         shutil.copy2(path, destination)
         if destination.stat().st_size != path.stat().st_size:
             fail(f"Archive copy size mismatch for {path.name}.")
+    resume_report = promote_resume(workspace)
+    apply_resume_suggestion(workspace)
     rebuild(workspace)
+    write_report(workspace, resume_report)
     scan_demo_leak(workspace)
     print(f"INGESTED {copied}")
+    if resume_report:
+        print(f"MASTER_RESUME {resume_report['path']}")
     print("INGEST_OK")
     return 0
 
@@ -233,8 +383,11 @@ def cmd_apply(workspace: Path, answers_file: Path) -> int:
     build_workspace(config, ROOT, interactive=False)
     ensure_vault_list(workspace)
     rebuild(workspace)
-    scan_demo_leak(workspace)
     profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
+    profile.pop("identity_unconfirmed", None)
+    (workspace / "profile.json").write_text(json.dumps(profile, indent=2) + "\n", encoding="utf-8")
+    write_report(workspace, promote_resume(workspace))
+    scan_demo_leak(workspace)
     if "password" in profile:
         fail("profile.json contains a password field.")
     print(f"PROFILE {profile['identity']['full_name']}")
@@ -267,7 +420,7 @@ def cmd_status(workspace: Path) -> int:
         fail("This folder has not been initialized.")
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     name = (profile.get("identity") or {}).get("full_name") or ""
-    stage = "interview" if name == PENDING_NAME else "ready"
+    stage = "interview" if profile.get("identity_unconfirmed") or name in {PENDING_NAME, "Pending interview"} else "ready"
     print(f"STAGE {stage}")
     print(f"NAME {name}")
     print(f"DASHBOARD {workspace / 'dashboard' / 'index.html'}")

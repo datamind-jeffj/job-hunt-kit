@@ -64,14 +64,19 @@ function Install-Python {
 function Get-Kit {
     param([string]$Folder, [string]$Url)
     $installPy = Join-Path $Folder "install.py"
-    if (Test-Path $installPy) {
+    $updater = Join-Path $Folder "scripts\kit_updates.py"
+    if ((Test-Path $installPy) -and (Test-Path $updater)) {
         Write-Host "STEP kit already present at $Folder"
+        Write-Host "STEP checking for kit updates"
         return
     }
     if (Test-Path $Folder) {
         $existing = Get-ChildItem -Force $Folder -ErrorAction SilentlyContinue
-        if ($existing) {
-            throw "$Folder exists and is not the kit. Choose another folder."
+        if ($existing -and -not (Test-Path $installPy)) {
+            $nested = Join-Path $Folder "job-hunt-kit-app"
+            Write-Host "STEP $Folder already has files; putting the kit in $nested"
+            Get-Kit -Folder $nested -Url $Url
+            return
         }
     }
     $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("job-hunt-kit-" + [guid]::NewGuid().ToString("N"))
@@ -89,7 +94,13 @@ function Get-Kit {
         if ($parent -and -not (Test-Path $parent)) {
             New-Item -ItemType Directory -Path $parent | Out-Null
         }
-        Move-Item -Path $extracted.FullName -Destination $Folder
+        if (Test-Path $installPy) {
+            Write-Host "STEP refreshing the kit from the published download"
+            Copy-Item -Path (Join-Path $extracted.FullName "*") -Destination $Folder -Recurse -Force
+        }
+        else {
+            Move-Item -Path $extracted.FullName -Destination $Folder
+        }
     }
     finally {
         if (Test-Path $tempRoot) {
@@ -108,12 +119,25 @@ if (-not $python) {
 }
 Write-Host "STEP python $($python.Exe)"
 Get-Kit -Folder $KitFolder -Url $ZipUrl
+$kitRoot = $KitFolder
+$nestedKit = Join-Path $KitFolder "job-hunt-kit-app"
+if (-not (Test-Path (Join-Path $KitFolder "install.py")) -and (Test-Path (Join-Path $nestedKit "install.py"))) {
+    $kitRoot = $nestedKit
+}
 
-Push-Location $KitFolder
+Push-Location $kitRoot
 try {
     & $python.Exe @($python.Prefix + @("scripts/coach_setup.py", "check"))
     if ($LASTEXITCODE -ne 0) {
         throw "The kit check failed."
+    }
+    $updater = Join-Path $kitRoot "scripts\kit_updates.py"
+    if (Test-Path $updater) {
+        & $python.Exe @($python.Prefix + @("scripts/kit_updates.py", "sync", "--kit", $kitRoot, "--force"))
+        if ($LASTEXITCODE -ne 0) {
+            throw "The kit update failed."
+        }
+        & $python.Exe @($python.Prefix + @("scripts/kit_updates.py", "stamp", "--kit", $kitRoot))
     }
 }
 finally {
@@ -121,5 +145,9 @@ finally {
 }
 
 Write-Host "KIT_READY"
-Write-Host "Kit: $KitFolder"
+Write-Host "Kit: $kitRoot"
+if ($kitRoot -ne $KitFolder) {
+    Write-Host "Workspace: $KitFolder"
+}
 Write-Host "Next: create your job folder, then tell the coach that path."
+Write-Host "The kit stays in the kit folder. The job folder is the workspace."
