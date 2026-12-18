@@ -143,6 +143,9 @@ def suggest_identity(text: str) -> dict:
     email = re_search_email(text)
     if email:
         suggestion["primary_email"] = email
+    linkedin = re_search_linkedin(text)
+    if linkedin:
+        suggestion["linkedin_url"] = linkedin
     for raw in text.splitlines():
         line = re_clean(raw)
         if not line or "@" in line or any(char.isdigit() for char in line):
@@ -163,6 +166,17 @@ def re_search_email(text: str) -> str:
 
     match = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
     return match.group(0) if match else ""
+
+
+def re_search_linkedin(text: str) -> str:
+    import re
+
+    match = re.search(r"(?:https?://)?(?:www\.)?linkedin\.com/in/[A-Za-z0-9_-]+/?", text, flags=re.IGNORECASE)
+    if not match:
+        return ""
+    from install import normalize_url
+
+    return normalize_url(match.group(0))
 
 
 def promote_resume(workspace: Path) -> dict | None:
@@ -205,6 +219,9 @@ def apply_resume_suggestion(workspace: Path) -> None:
         identity["primary_email"] = suggestion["primary_email"]
         if not identity.get("fallback_email") or identity.get("fallback_email") == PENDING_EMAIL:
             identity["fallback_email"] = suggestion["primary_email"]
+        changed = True
+    if suggestion.get("linkedin_url") and not identity.get("linkedin_url"):
+        identity["linkedin_url"] = suggestion["linkedin_url"]
         changed = True
     if changed:
         profile["identity_unconfirmed"] = True

@@ -126,6 +126,7 @@ class CoachSetupTests(unittest.TestCase):
                     "Camryn Delgado",
                     "camryn.delgado@example.com",
                     "Digital marketing notes for Canva and Hootsuite.",
+                    "linkedin.com/in/camryn-delgado",
                 ],
             )
             started = run_coach(["init", "--workspace", str(workspace)])
@@ -141,6 +142,7 @@ class CoachSetupTests(unittest.TestCase):
             profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
             self.assertEqual(profile["identity"]["full_name"], "Camryn Delgado")
             self.assertEqual(profile["identity"]["primary_email"], "camryn.delgado@example.com")
+            self.assertEqual(profile["identity"]["linkedin_url"], "https://linkedin.com/in/camryn-delgado")
             self.assertTrue(profile["identity_unconfirmed"])
             report = json.loads((workspace / "setup-report.json").read_text(encoding="utf-8"))
             self.assertGreaterEqual(report["documents_indexed"], 1)
@@ -152,6 +154,45 @@ class CoachSetupTests(unittest.TestCase):
             claims = " ".join(claim for document in index["documents"] for claim in document["claims"])
             self.assertIn("Document mentions Canva.", claims)
             self.assertNotIn("Document mentions Git.", claims)
+
+    def test_archetype_change_updates_dashboard_targets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp) / "job-folder"
+            started = run_coach(["init", "--workspace", str(workspace)])
+            self.assertEqual(started.returncode, 0, started.stdout + started.stderr)
+            before = (workspace / "dashboard" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Custom weekly actions", before)
+            answers = Path(tmp) / "answers.json"
+            answers.write_text(
+                json.dumps(
+                    {
+                        "full_name": "Riley Chen",
+                        "primary_email": "riley.chen@example.com",
+                        "archetype": "recent-grad",
+                        "timezone": "America/New_York",
+                        "linkedin_url": "linkedin.example/in/riley-chen",
+                        "city": "Tampa",
+                        "state": "FL",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            applied = run_coach(
+                ["apply-answers", "--workspace", str(workspace), "--answers", str(answers)]
+            )
+            self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+            profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
+            self.assertEqual(profile["archetype"], "recent-grad")
+            self.assertEqual(profile["identity"]["timezone"], "America/New_York")
+            self.assertEqual(profile["identity"]["linkedin_url"], "https://linkedin.example/in/riley-chen")
+            page = (workspace / "dashboard" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Targeted applications submitted", page)
+            self.assertIn("Alumni and warm-network touches", page)
+            self.assertNotIn("Custom weekly actions", page)
+            prompt = (ROOT / "prompts" / "job-coach-install.md").read_text(encoding="utf-8")
+            self.assertIn("apply-answers.example.json", prompt)
+            self.assertIn("linkedin_url", prompt)
+            self.assertIn("timezone", prompt)
 
     def test_start_script_installs_python_and_downloads_the_zip(self) -> None:
         script = (ROOT / "scripts" / "Start-JobHunt.ps1").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 # Onboarding questionnaire
 
-`python3 install.py` asks these questions and writes `profile.json` plus `workspace.json`. Pass `--non-interactive --config answers.json` when you already have the answers. The installer never stores a password. ATS logins belong in a vault. The profile file only keeps this reminder: passwords, ATS logins, and government IDs stay out of the workspace.
+`python3 install.py` asks these questions and writes `profile.json` plus `workspace.json`. Pass `--non-interactive --config answers.json` when you already have the answers. The coach writes the same keys with `scripts/coach_setup.py apply-answers`. The accepted keys are listed in `templates/apply-answers.example.json`. The installer never stores a password. ATS logins belong in a vault. The profile file only keeps this reminder: passwords, ATS logins, and government IDs stay out of the workspace.
 
 Core questions are always in play. Persona questions come from the chosen preset and can be skipped, rewritten, or extended in `templates/folder-presets/<archetype>.json`.
 
