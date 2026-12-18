@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 SKIP_DIRS = {".git", "__pycache__", "workspace", "backups", ".venv", "venv", ".mypy_cache", ".pytest_cache"}
-TEXT_SUFFIXES = {".py", ".md", ".json", ".sql", ".html", ".xml", ".ps1", ".txt", ".csv", ".svg"}
+TEXT_SUFFIXES = {".py", ".md", ".json", ".sql", ".html", ".xml", ".ps1", ".cmd", ".txt", ".csv", ".svg"}
 def _phrase(*parts: str) -> str:
     """Join at runtime so this file does not contain the denied phrases."""
     return "".join(parts)
