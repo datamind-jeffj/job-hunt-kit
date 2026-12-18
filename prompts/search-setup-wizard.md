@@ -16,7 +16,7 @@ Submit zero applications in this session. A saved search or a target company sta
    - interests, industries, work mode, and location
    - true level, in the user's words (internships, projects, and jobs they count)
 5. Record confirmed items as `evidence` with `verification=user_confirmed` when they are not already document-backed.
-6. Propose title families that fit those lists. Ask the user to add or drop families before any query is saved.
+6. Propose title families that fit those lists. Ask the user to add or drop families before any query is saved. If onboarding already confirmed titles from a live Google or web search, start from those titles. Later board searches run signed in on the agent's computer.
 
 ## Step 2 — Calibrated discovery
 

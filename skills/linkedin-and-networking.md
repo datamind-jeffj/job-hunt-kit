@@ -2,6 +2,8 @@
 
 Networking notes are drafts. The user sends every LinkedIn message, email, text, and connection request. Never auto-connect, auto-message, or edit the user's profile.
 
+LinkedIn job search needs a signed-in session. At initial setup, ask for the LinkedIn profile and the login email, walk them through creating an account if they have none, and store the password in the Vault. Later LinkedIn searches run signed in on the agent's computer.
+
 ## Lists to keep current
 
 In `companies`:

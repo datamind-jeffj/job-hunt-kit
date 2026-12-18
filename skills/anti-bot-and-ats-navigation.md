@@ -2,6 +2,8 @@
 
 Job boards often block cloud hosts. The kit does not dodge those blocks. It moves the fetch to the user's own computer, or it hands the browser to the user.
 
+LinkedIn, Indeed, and the other job sites need to be signed in. Direct anonymous fetches often return 403 or 429. At initial setup, ask for the login email on each site they use, walk them through creating an account when they have none, and get them logged in. Passwords stay in the Vault. The first search can still be a generic web search or Google. That first search also starts setting up those sites on the agent's computer so later searches can run signed in. Open each posting. Skip 404 or 410 pages. On an aggregator listing, the listed employer or salary may not match the employer named in the description.
+
 ## Local export helper
 
 `scripts/local_board_export.py` runs on the user's machine. It reads HTML the user already saved, or fetches a URL from that machine's network. It writes JSON and CSV. It does not log in, solve a captcha, or submit an application.
