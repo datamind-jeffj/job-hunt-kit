@@ -1,3 +1,8 @@
+---
+name: anti-bot-and-ats-navigation
+description: Navigate job boards and ATS pages without dodging blocks, using signed-in sessions and the local export helper.
+---
+
 # Skill: anti-bot and ATS navigation
 
 Job boards often block cloud hosts. The kit does not dodge those blocks. It moves the fetch to the user's own computer, or it hands the browser to the user.
@@ -11,13 +16,13 @@ LinkedIn, Indeed, and the other job sites need to be signed in. Direct anonymous
 Saved page:
 
 ```text
-python3 scripts/local_board_export.py --input saved-page.html --out-dir <workspace>/sync --label board
+python scripts/local_board_export.py --input saved-page.html --out-dir <workspace>/sync --label board
 ```
 
 Page the user can open from home:
 
 ```text
-python3 scripts/local_board_export.py --url https://boards.example/saved-search --out-dir <workspace>/sync --label board
+python scripts/local_board_export.py --url https://boards.example/saved-search --out-dir <workspace>/sync --label board
 ```
 
 The agent then scores, dedupes, and ranks the export. Fixture pages in tests use `<article class="posting" data-title="..." data-company="..." data-years="..." data-level="..." data-skills="...">`.

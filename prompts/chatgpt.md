@@ -13,15 +13,15 @@ At initial setup, set up the Vault first. Ask which job sites they have, includi
 When a fact, sync, index, or dashboard step is needed, give the user the exact command and wait for the output before you treat the write as done:
 
 ```text
-python3 db/record_fact.py --db <jobs.db> ...
-python3 db/provenance_check.py --db <jobs.db>
-python3 db/sync.py --db <jobs.db> status|offline
-python3 db/sync.py --db <jobs.db> prepare --out <batch.sql>
-python3 db/sync.py --db <jobs.db> apply --target <laptop_jobs.db> --batch <batch.sql>
-python3 db/sync.py --db <jobs.db> ack --target <laptop_jobs.db>
-python3 archive/archive_indexer.py --archive <career-archive> --db <jobs.db> --workspace <workspace>
-python3 dashboard/build_dashboard.py --db <jobs.db> --out <dashboard/index.html>
-python3 scripts/local_board_export.py --input <saved.html> --out-dir <sync> --label board
+python db/record_fact.py --db <jobs.db> ...
+python db/provenance_check.py --db <jobs.db>
+python db/sync.py --db <jobs.db> status|offline
+python db/sync.py --db <jobs.db> prepare --out <batch.sql>
+python db/sync.py --db <jobs.db> apply --target <laptop_jobs.db> --batch <batch.sql>
+python db/sync.py --db <jobs.db> ack --target <laptop_jobs.db>
+python archive/archive_indexer.py --archive <career-archive> --db <jobs.db> --workspace <workspace>
+python dashboard/build_dashboard.py --db <jobs.db> --out <dashboard/index.html>
+python scripts/local_board_export.py --input <saved.html> --out-dir <sync> --label board
 ```
 
 If the laptop is offline, the bot-side database still receives the fact. Say:

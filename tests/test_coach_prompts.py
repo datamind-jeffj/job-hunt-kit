@@ -2,25 +2,64 @@
 
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CLAUDE_PATCH = ROOT / "pipeline" / "memory-proposals" / "JOBHUNT-B21-claude-job-sites.patch"
 
 
 def read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
+def proposed_claude_from_patch() -> str:
+    original = read("prompts/claude.md").splitlines()
+    result: list[str] = []
+    orig_index = 0
+    patch_lines = CLAUDE_PATCH.read_text(encoding="utf-8").splitlines()
+    index = 0
+    while index < len(patch_lines):
+        line = patch_lines[index]
+        if not line.startswith("@@"):
+            index += 1
+            continue
+        old_start = int(line.split()[1][1:].split(",")[0])
+        result.extend(original[orig_index : old_start - 1])
+        orig_index = old_start - 1
+        index += 1
+        while index < len(patch_lines) and not patch_lines[index].startswith("@@"):
+            hunk = patch_lines[index]
+            if hunk.startswith("\\"):
+                index += 1
+                continue
+            if hunk.startswith(" "):
+                result.append(hunk[1:])
+                orig_index += 1
+            elif hunk.startswith("-"):
+                orig_index += 1
+            elif hunk.startswith("+") and not hunk.startswith("+++"):
+                result.append(hunk[1:])
+            index += 1
+    result.extend(original[orig_index:])
+    return "\n".join(result) + "\n"
+
+
 def read_claude_adapter() -> str:
-    """Claude adapter text, or the pending policy proposal when the live file is gated."""
     live = read("prompts/claude.md")
-    if "login email" in live.lower():
+    if "Indeed" in live and "python3 " not in command_text_without_unix_python3(live):
         return live
-    patches = sorted((ROOT / "pipeline" / "memory-proposals").glob("*claude-job-sites.patch"))
-    if not patches:
-        return live
-    return patches[-1].read_text(encoding="utf-8")
+    if CLAUDE_PATCH.is_file():
+        return proposed_claude_from_patch()
+    return live
+
+
+def command_text_without_unix_python3(text: str) -> str:
+    cleaned = text.replace("On macOS or Linux run `python3`", "")
+    cleaned = cleaned.replace("On macOS or Linux it runs `python3`", "")
+    cleaned = cleaned.replace("Use `python3` instead of `python` on macOS or Linux.", "")
+    return cleaned
 
 
 class CoachPromptTests(unittest.TestCase):
@@ -84,6 +123,55 @@ class CoachPromptTests(unittest.TestCase):
             self.assertTrue("404" in text or "410" in text, relative)
             self.assertIn("aggregator", lowered, relative)
             self.assertIn("employer", lowered, relative)
+
+    def test_windows_command_blocks_use_python(self) -> None:
+        files = (
+            "prompts/job-coach-install.md",
+            "prompts/grok-bot.md",
+            "prompts/claude.md",
+            "prompts/chatgpt.md",
+            "templates/onboarding-questionnaire.md",
+            "skills/anti-bot-and-ats-navigation.md",
+            "README.md",
+            "prompts/fresh-bot.md",
+            "examples/fresh-bot/SEQUENCE.md",
+        )
+        for relative in files:
+            source = read_claude_adapter() if relative == "prompts/claude.md" else read(relative)
+            text = command_text_without_unix_python3(source)
+            self.assertNotIn("python3 ", text, relative)
+            self.assertNotIn("`python3 ", text, relative)
+
+    def test_claude_policy_patch_applies_until_landed(self) -> None:
+        live = read("prompts/claude.md")
+        if "Indeed" in live and "python3 " not in command_text_without_unix_python3(live):
+            self.assertIn("Google", live)
+            return
+        self.assertTrue(CLAUDE_PATCH.is_file())
+        checked = subprocess.run(
+            ["git", "apply", "--check", str(CLAUDE_PATCH)],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        proposed = read_claude_adapter()
+        self.assertIn("Indeed", proposed)
+        self.assertIn("Google", proposed)
+        self.assertIn("Follow `skills/*.md`", proposed)
+        self.assertNotIn("python3 ", command_text_without_unix_python3(proposed))
+
+    def test_skills_have_yaml_frontmatter(self) -> None:
+        skills = sorted((ROOT / "skills").glob("*.md"))
+        self.assertGreaterEqual(len(skills), 7)
+        for path in skills:
+            text = path.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"), path.name)
+            header = text.split("---\n", 2)
+            self.assertGreaterEqual(len(header), 3, path.name)
+            self.assertIn("name:", header[1], path.name)
+            self.assertIn("description:", header[1], path.name)
 
 
 if __name__ == "__main__":

@@ -85,16 +85,16 @@ Download `Start-JobHunt.cmd` and open it. It fetches `scripts/Start-JobHunt.ps1`
 
 You can personalize the job folder, the questions, and the wording. A setup bug or any other systematic kit issue goes to the public repository. Draft it with `scripts/log_issue.py`. The draft records the date and time, describes the issue, and says why it belongs in the published codebase. It includes no personal information. Open that issue on `https://github.com/datamind-jeffj/job-hunt-kit`. If the fix belongs in the kit, send it as a pull request. Do not upload the job folder.
 
-The coach checks `https://github.com/datamind-jeffj/job-hunt-kit` for published updates at setup and then at most once a day. `python3 scripts/kit_updates.py sync --kit <kit folder>` downloads a newer kit and installs it in the kit folder. The job folder stays as it is.
+The coach checks `https://github.com/datamind-jeffj/job-hunt-kit` for published updates at setup and then at most once a day. `python scripts/kit_updates.py sync --kit <kit folder>` downloads a newer kit and installs it in the kit folder. The job folder stays as it is.
 
-A machine that already has Git and Python can clone the kit and run `python3 install.py`. `scripts/Install-JobHuntKit.ps1` is the sample-test installer. Its default sequence builds the fictional Casey Nguyen workspace, which is the empty-context check, and it does not set up a real search.
+A machine that already has Git and Python can clone the kit and run `python install.py`. `scripts/Install-JobHuntKit.ps1` is the sample-test installer. Its default sequence builds the fictional Casey Nguyen workspace, which is the empty-context check, and it does not set up a real search.
 
 From a checkout, the same manual path is:
 
 ```bash
 git clone https://github.com/datamind-jeffj/job-hunt-kit.git job-hunt-kit
 cd job-hunt-kit
-python3 install.py
+python install.py
 ```
 
 The installer asks for contact details, a workspace path, an archetype, targets, and weekly numbers. It creates the folders, initializes `jobs.db`, copies the email-rule starters, indexes whatever is already in the archive, and writes `dashboard/index.html`.
@@ -102,27 +102,27 @@ The installer asks for contact details, a workspace path, an archetype, targets,
 Non-interactive install:
 
 ```bash
-python3 install.py --non-interactive --config my-answers.json
+python install.py --non-interactive --config my-answers.json
 ```
 
 Then copy evidence into the archive (the kit never moves originals), re-index, and rebuild the dashboard:
 
 ```bash
-python3 archive/archive_indexer.py \
+python archive/archive_indexer.py \
   --archive "$WORKSPACE/career-archive" \
   --db "$WORKSPACE/db/jobs.db" \
   --workspace "$WORKSPACE"
-python3 dashboard/build_dashboard.py \
+python dashboard/build_dashboard.py \
   --db "$WORKSPACE/db/jobs.db" \
   --out "$WORKSPACE/dashboard/index.html"
 ```
 
-Open the HTML file in a browser. Record later changes with `python3 db/record_fact.py` rather than editing the database by hand. After inbox triage, run `python3 db/provenance_check.py --db "$WORKSPACE/db/jobs.db"`.
+Open the HTML file in a browser. Record later changes with `python db/record_fact.py` rather than editing the database by hand. After inbox triage, run `python db/provenance_check.py --db "$WORKSPACE/db/jobs.db"`.
 
 Reproduce the fictional class-of-2026 showcase:
 
 ```bash
-python3 examples/demo-recent-grad/run_demo.py
+python examples/demo-recent-grad/run_demo.py
 ```
 
 That command sets `JOBHUNT_TODAY=2026-12-18`, rebuilds the demo workspace, and refreshes `examples/demo-recent-grad/dashboard.html`.
@@ -132,7 +132,7 @@ That command sets `JOBHUNT_TODAY=2026-12-18`, rebuilds the demo workspace, and r
 Use this when you want to prove setup with no prior user. The sequence does not open email, calendar, a vault, or `examples/demo-recent-grad/`. It deletes only `examples/fresh-bot/workspace/`, installs fictional seeker Casey Nguyen from `examples/fresh-bot/blank-config.json`, and checks that the new database does not contain the sample persona.
 
 ```bash
-python3 examples/fresh-bot/run_fresh.py
+python examples/fresh-bot/run_fresh.py
 ```
 
 A bot with no chat history can follow [`examples/fresh-bot/SEQUENCE.md`](examples/fresh-bot/SEQUENCE.md) and [`prompts/fresh-bot.md`](prompts/fresh-bot.md). Success prints `FRESH_OK`. The dashboard is `examples/fresh-bot/workspace/dashboard/index.html` (that workspace is gitignored).
@@ -345,11 +345,11 @@ The same page is written to the demo workspace at `dashboard/index.html` when yo
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 examples/fresh-bot/run_fresh.py
-python3 examples/demo-recent-grad/run_demo.py
-python3 db/provenance_check.py --db examples/demo-recent-grad/workspace/db/jobs.db
-python3 dashboard/build_dashboard.py \
+python -m unittest discover -s tests -v
+python examples/fresh-bot/run_fresh.py
+python examples/demo-recent-grad/run_demo.py
+python db/provenance_check.py --db examples/demo-recent-grad/workspace/db/jobs.db
+python dashboard/build_dashboard.py \
   --db examples/demo-recent-grad/workspace/db/jobs.db \
   --out examples/demo-recent-grad/dashboard.html
 ```

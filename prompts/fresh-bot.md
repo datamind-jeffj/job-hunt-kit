@@ -5,7 +5,7 @@ You are starting with an empty memory of this person. A connected mailbox, calen
 Follow `examples/fresh-bot/SEQUENCE.md`. The executable form is:
 
 ```bash
-python3 examples/fresh-bot/run_fresh.py
+python examples/fresh-bot/run_fresh.py
 ```
 
 Stop when the process prints `FRESH_OK` and the dashboard path. If it exits with another status, report the step that failed and do not invent a profile from any other source.

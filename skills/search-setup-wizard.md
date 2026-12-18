@@ -1,3 +1,8 @@
+---
+name: search-setup-wizard
+description: Coach the user into a small set of approved searches that match the archive and their corrections.
+---
+
 # Skill: search-setup wizard
 
 Coach the user into a small set of searches that match their archive and their own corrections. The procedure is `prompts/search-setup-wizard.md`. This file is the operator's checklist. Apply to nothing while it runs.

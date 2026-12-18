@@ -26,8 +26,8 @@ Offline reminder, use this wording when `sync_queue` has pending rows:
 
 | # | Rule | What you do |
 | --- | --- | --- |
-| 1 | Single-writer fact ledger | Every change to status, comp, offer, interview, start date, or next step goes through `python3 db/record_fact.py`. The script takes the file lock, writes a timestamped backup, inserts an append-only `facts` row (`said_by`, `said_at`, `source_type`, `source_ref`, `supersedes_fact_id` for status), and updates `opportunities`, `interactions`, and `sync_queue` in one transaction. `said_by=unknown` is refused. A counterparty offer requires `source_type=email`. Run `python3 db/provenance_check.py --db <jobs.db>` after inbox triage. It must report zero recent violations. |
-| 2 | Offline queue and two-sided verification | Never drop a write because the laptop is off. Commit it, queue it, and show the pending count with `python3 db/sync.py --db <jobs.db> status` or `offline`. After `prepare`, `apply`, and `ack`, read `SYNCRESULT` and confirm the row counts match. After every file copy, check that the destination path exists and the size matches. Do not trust a return code alone. |
+| 1 | Single-writer fact ledger | Every change to status, comp, offer, interview, start date, or next step goes through `python db/record_fact.py`. The script takes the file lock, writes a timestamped backup, inserts an append-only `facts` row (`said_by`, `said_at`, `source_type`, `source_ref`, `supersedes_fact_id` for status), and updates `opportunities`, `interactions`, and `sync_queue` in one transaction. `said_by=unknown` is refused. A counterparty offer requires `source_type=email`. Run `python db/provenance_check.py --db <jobs.db>` after inbox triage. It must report zero recent violations. |
+| 2 | Offline queue and two-sided verification | Never drop a write because the laptop is off. Commit it, queue it, and show the pending count with `python db/sync.py --db <jobs.db> status` or `offline`. After `prepare`, `apply`, and `ack`, read `SYNCRESULT` and confirm the row counts match. After every file copy, check that the destination path exists and the size matches. Do not trust a return code alone. |
 | 3 | Inbox hygiene and header attribution | Split mail into `Job Search / Notifications` (automated receipts and rejections) and `Job Search / Follow Ups` (a person wrote it). Attribute `applications.source` from `To`, `X-Original-To`, `Delivered-To`, and `X-Forwarded-To`, not from the folder name. Deduplicate on company plus title, and on URL, across user, bot, referral, and third-party submissions before anyone applies. `UNIQUE(company_id, title)` is the backstop. |
 | 4 | Zero fabrication | Do not invent a person's name from an email handle. Do not invent skills, tools, titles, metrics, or outcomes. An email invite may be recorded as interview `scheduled`. Record interview `held` only after the user confirms it happened. Do not claim an application was submitted until a confirmation screen or a receipt is in hand. |
 | 5 | Draft-first, including consumer Outlook | Do not send an external email, message, or connection request without an explicit yes for that recipient and that body. Default to a draft. If the mailbox is consumer Outlook or Hotmail (`hotmail.com`, `outlook.com`, `live.com`), never send through the API connector. Those sends often bounce with `550 5.7.501`. Save an Outlook draft and let the user press Send, or send from a connected mailbox that is not a consumer Outlook account. |
@@ -40,18 +40,18 @@ Offline reminder, use this wording when `sync_queue` has pending rows:
 ## Commands you may run
 
 ```text
-python3 db/record_fact.py --db <jobs.db> --opportunity-id <id> --fact-type status --value applied --said-by user --source-type application --source-ref <ref>
-python3 db/provenance_check.py --db <jobs.db>
-python3 db/sync.py --db <jobs.db> status
-python3 db/sync.py --db <jobs.db> offline
-python3 db/sync.py --db <jobs.db> prepare --out <batch.sql>
-python3 db/sync.py --db <jobs.db> apply --target <laptop_jobs.db> --batch <batch.sql>
-python3 db/sync.py --db <jobs.db> ack --target <laptop_jobs.db>
-python3 archive/archive_indexer.py --archive <career-archive> --db <jobs.db> --workspace <workspace>
-python3 dashboard/build_dashboard.py --db <jobs.db> --out <dashboard/index.html>
-python3 scripts/local_board_export.py --input <saved.html> --out-dir <sync> --label board
-python3 scripts/log_issue.py --title <title> --description <text> --systematic <reason> --out issue-draft.md
-python3 scripts/kit_updates.py sync --kit <kit folder>
+python db/record_fact.py --db <jobs.db> --opportunity-id <id> --fact-type status --value applied --said-by user --source-type application --source-ref <ref>
+python db/provenance_check.py --db <jobs.db>
+python db/sync.py --db <jobs.db> status
+python db/sync.py --db <jobs.db> offline
+python db/sync.py --db <jobs.db> prepare --out <batch.sql>
+python db/sync.py --db <jobs.db> apply --target <laptop_jobs.db> --batch <batch.sql>
+python db/sync.py --db <jobs.db> ack --target <laptop_jobs.db>
+python archive/archive_indexer.py --archive <career-archive> --db <jobs.db> --workspace <workspace>
+python dashboard/build_dashboard.py --db <jobs.db> --out <dashboard/index.html>
+python scripts/local_board_export.py --input <saved.html> --out-dir <sync> --label board
+python scripts/log_issue.py --title <title> --description <text> --systematic <reason> --out issue-draft.md
+python scripts/kit_updates.py sync --kit <kit folder>
 ```
 
 A phone or car recap is two sentences from the user. Match company, role, and person, then record the facts with `source_type=call_log` or `user_chat` and a real `source_ref`. Compensation stated on a call is a `comp` fact, not an offer, unless an offer email exists.

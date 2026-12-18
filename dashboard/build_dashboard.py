@@ -172,6 +172,7 @@ def load_dashboard_data(db_path: str | Path, profile_path: str | Path | None = N
         "candidate": identity.get("full_name") or profile.get("full_name") or "Job search",
         "archetype": profile.get("archetype") or "",
         "archetype_label": profile.get("archetype_label") or profile.get("archetype") or "Custom profile",
+        "target_roles": [str(role) for role in (profile.get("target_roles") or []) if str(role).strip()],
         "funnel": funnel,
         "okr": sorted(grouped.values(), key=okr_sort_key),
         "pipeline": pipeline,
@@ -505,6 +506,7 @@ def render_html(data: dict) -> str:
     </div>
     <button type="button" id="theme-toggle">Toggle theme</button>
   </header>
+  <p class="lede">Target roles: {_esc(", ".join(data['target_roles']) if data['target_roles'] else "not confirmed yet")}</p>
   <p class="lede">Weekly pace, the application funnel, and the ranked live pipeline. Figures come from the local database. Nothing on this page is loaded from the network.</p>
   <p class="eyebrow">As of {_esc(data['as_of'])}</p>
 

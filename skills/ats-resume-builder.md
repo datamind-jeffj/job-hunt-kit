@@ -1,3 +1,8 @@
+---
+name: ats-resume-builder
+description: Build and tailor résumés from the career archive and the master file without inventing metrics, tools, titles, or outcomes.
+---
+
 # Skill: ATS résumé builder
 
 Build and tailor résumés from the career archive and the master file. The master is canon. This skill never invents a metric, a tool, a title, or an outcome.

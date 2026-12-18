@@ -1,3 +1,8 @@
+---
+name: linkedin-and-networking
+description: Keep local and warm-network lists current and draft LinkedIn outreach for the user to send.
+---
+
 # Skill: LinkedIn and networking
 
 Networking notes are drafts. The user sends every LinkedIn message, email, text, and connection request. Never auto-connect, auto-message, or edit the user's profile.

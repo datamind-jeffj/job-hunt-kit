@@ -1,3 +1,8 @@
+---
+name: job-discovery-and-fit-scoring
+description: Find roles from locked searches and score them on skills fit and required-experience fit.
+---
+
 # Skill: job discovery and fit scoring
 
 Find roles and score them on two axes. Ongoing scans use the locked searches, the target-company list, and the enabled `search_queue` rows from the search-setup wizard. They do not freestyle a new query.
