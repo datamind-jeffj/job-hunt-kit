@@ -67,8 +67,19 @@ Phone and car views on Grok Bot read the same figures after a triage or a call l
 
 Requires Python 3.10 or newer. No packages to install.
 
+On a Windows PC that does not have the kit yet, download the installer and run it. It clones the public repository, checks for Python 3.10 or newer, and runs the fresh-bot setup sequence. It does not read a mailbox.
+
+```powershell
+irm https://raw.githubusercontent.com/datamind-jeffj/job-hunt-kit/main/scripts/Install-JobHuntKit.ps1 -OutFile $env:TEMP\Install-JobHuntKit.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\Install-JobHuntKit.ps1
+```
+
+The default repository is `https://github.com/datamind-jeffj/job-hunt-kit.git`. The default folder is `%USERPROFILE%\job-hunt-kit`. Pass `-Destination` to choose another folder, `-Sequence demo` to build the Jordan Morales showcase, or `-Sequence both` to run the fresh sequence and then the showcase. From a checkout you already have, run `powershell -ExecutionPolicy Bypass -File .\scripts\Install-JobHuntKit.ps1`.
+
+From a checkout, the same manual path is:
+
 ```bash
-git clone <your-remote-url> job-hunt-kit
+git clone https://github.com/datamind-jeffj/job-hunt-kit.git job-hunt-kit
 cd job-hunt-kit
 python3 install.py
 ```
@@ -102,6 +113,16 @@ python3 examples/demo-recent-grad/run_demo.py
 ```
 
 That command sets `JOBHUNT_TODAY=2026-12-18`, rebuilds the demo workspace, and refreshes `examples/demo-recent-grad/dashboard.html`.
+
+### Fresh bot, empty context
+
+Use this when you want to prove setup with no prior user. The sequence does not open email, calendar, a vault, or `examples/demo-recent-grad/`. It deletes only `examples/fresh-bot/workspace/`, installs fictional seeker Casey Nguyen from `examples/fresh-bot/blank-config.json`, and checks that the new database does not contain the sample persona.
+
+```bash
+python3 examples/fresh-bot/run_fresh.py
+```
+
+A bot with no chat history can follow [`examples/fresh-bot/SEQUENCE.md`](examples/fresh-bot/SEQUENCE.md) and [`prompts/fresh-bot.md`](prompts/fresh-bot.md). Success prints `FRESH_OK`. The dashboard is `examples/fresh-bot/workspace/dashboard/index.html` (that workspace is gitignored).
 
 ## Platform setup
 
@@ -288,22 +309,31 @@ An offline recruiter call on 2026-12-18 logged a next step for Redwood FinTech (
 
 ### Dashboard preview
 
-Open [`examples/demo-recent-grad/dashboard.html`](examples/demo-recent-grad/dashboard.html) in a browser. The file is self-contained: system fonts, one stylesheet, one inline script, no CDN, no `@import`, no external images.
+These pictures are of the committed sample file [`examples/demo-recent-grad/dashboard.html`](examples/demo-recent-grad/dashboard.html). They are not a screenshot of a connected account. The file is self-contained: system fonts, one stylesheet, one inline script, no CDN, no `@import`, no external images.
 
-What you should see:
+![Sample dashboard overview: OKRs, all-source funnel, and conversion table](examples/demo-recent-grad/snapshots/overview.png)
 
-1. Weekly OKR cards for networking touches (2 of 5), applications (1 of 12), and prep sessions (0 of 2), each with a week-by-week disclosure.
-2. The funnel SVG for all sources: 18, 14, 6, 3, 2, 1, plus 4 rejected and 2 ghosted. The conversion column shows 77.8, 42.9, 50.0, 66.7, 50.0, 28.6, and 14.3.
-3. Source buttons All, User, Bot, Referral, and 3rd Party swap a pre-rendered SVG and table. Referral is the offer. Bot is the two ghosted rows.
-4. The ranked table lists Northstar's offer first at priority 24.0. Search filters by company or role. Column headers sort. "Show dossier" unfolds the people on that role and the sourced facts.
-5. "Toggle theme" switches light and dark. The page also follows `prefers-color-scheme` until you toggle.
+The light overview shows weekly OKR cards for networking touches (2 of 5), applications (1 of 12), and prep sessions (0 of 2). The all-source funnel is 18, 14, 6, 3, 2, 1, plus 4 rejected and 2 ghosted. The conversion column shows 77.8, 42.9, 50.0, 66.7, 50.0, 28.6, and 14.3.
 
-The same page is written to the demo workspace at `dashboard/index.html` when you re-run the script. The workspace database is gitignored; the HTML showcase is committed.
+![Referral filter on the sample funnel](examples/demo-recent-grad/snapshots/funnel-referral.png)
+
+Source buttons All, User, Bot, Referral, and 3rd Party swap a pre-rendered SVG and table. Referral is the offer. Bot is the two ghosted rows.
+
+![Northstar Junior Data Analyst dossier on the sample pipeline](examples/demo-recent-grad/snapshots/dossier.png)
+
+The ranked table lists Northstar's offer first at priority 24.0. Search filters by company or role. Column headers sort. "Show dossier" unfolds the people on that role and the sourced facts.
+
+![Sample dashboard in the dark theme](examples/demo-recent-grad/snapshots/overview-dark.png)
+
+"Toggle theme" switches light and dark. The page also follows `prefers-color-scheme` until you toggle.
+
+The same page is written to the demo workspace at `dashboard/index.html` when you re-run the script. The workspace database is gitignored; the HTML showcase and these snapshots are committed.
 
 ## Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
+python3 examples/fresh-bot/run_fresh.py
 python3 examples/demo-recent-grad/run_demo.py
 python3 db/provenance_check.py --db examples/demo-recent-grad/workspace/db/jobs.db
 python3 dashboard/build_dashboard.py \

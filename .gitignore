@@ -8,6 +8,7 @@ backups/
 *.bak
 .DS_Store
 examples/demo-recent-grad/workspace/
+examples/fresh-bot/workspace/
 .venv/
 venv/
 *.egg-info/
