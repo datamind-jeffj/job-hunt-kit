@@ -9,6 +9,7 @@ item name only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -184,7 +185,7 @@ def route_archive_resumes(workspace: Path) -> None:
             continue
         destination = destination_dir / path.name
         if destination.exists() and destination.resolve() != path.resolve():
-            if destination.stat().st_size == path.stat().st_size:
+            if same_file_bytes(destination, path):
                 path.unlink()
                 continue
             stem = destination.stem
@@ -193,7 +194,11 @@ def route_archive_resumes(workspace: Path) -> None:
             while destination.exists():
                 destination = destination.with_name(f"{stem}-{n}{suffix}")
                 n += 1
-        if destination.resolve() != path.resolve():
+                if destination.exists() and same_file_bytes(destination, path):
+                    path.unlink()
+                    destination = None
+                    break
+        if destination is not None and destination.resolve() != path.resolve():
             shutil.copy2(path, destination)
             if destination.stat().st_size != path.stat().st_size:
                 fail(f"Resume archive copy size mismatch for {path.name}.")
@@ -350,6 +355,32 @@ def user_files(source: Path, workspace: Path) -> list[Path]:
     return files
 
 
+def file_digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def same_file_bytes(left: Path, right: Path) -> bool:
+    return left.stat().st_size == right.stat().st_size and file_digest(left) == file_digest(right)
+
+
+def drop_identical_numbered_copies(folder: Path) -> None:
+    """Remove stem-2 copies that match the original file byte for byte."""
+    if not folder.is_dir():
+        return
+    for path in list(folder.rglob("*")):
+        if not path.is_file():
+            continue
+        stem = path.stem
+        if "-" not in stem:
+            continue
+        base, _, number = stem.rpartition("-")
+        if not number.isdigit() or int(number) < 2 or not base:
+            continue
+        original = path.with_name(base + path.suffix)
+        if original.is_file() and same_file_bytes(original, path):
+            path.unlink()
+
+
 def copy_into_inbox(source: Path, inbox: Path, workspace: Path) -> int:
     if not source.exists():
         fail(f"Nothing to ingest at {source}.")
@@ -361,6 +392,9 @@ def copy_into_inbox(source: Path, inbox: Path, workspace: Path) -> int:
         relative = path.name if source.is_file() or source.resolve() == workspace.resolve() else path.relative_to(source)
         destination = inbox / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists() and same_file_bytes(destination, path):
+            copied += 1
+            continue
         if destination.exists():
             stem = destination.stem
             suffix = destination.suffix
@@ -368,6 +402,11 @@ def copy_into_inbox(source: Path, inbox: Path, workspace: Path) -> int:
             while destination.exists():
                 destination = destination.with_name(f"{stem}-{n}{suffix}")
                 n += 1
+                if destination.exists() and same_file_bytes(destination, path):
+                    break
+            if destination.exists() and same_file_bytes(destination, path):
+                copied += 1
+                continue
         shutil.copy2(path, destination)
         if destination.stat().st_size != path.stat().st_size:
             fail(f"Copy size mismatch for {path.name}.")
@@ -385,6 +424,7 @@ def cmd_ingest(workspace: Path, source: Path) -> int:
         copied = sum(1 for path in inbox.rglob("*") if path.is_file())
     else:
         copied = copy_into_inbox(source, inbox, workspace)
+    drop_identical_numbered_copies(inbox)
     archive_inbox = workspace / "career-archive" / "00-inbox"
     archive_inbox.mkdir(parents=True, exist_ok=True)
     for path in inbox.rglob("*"):
@@ -396,6 +436,9 @@ def cmd_ingest(workspace: Path, source: Path) -> int:
         if destination.stat().st_size != path.stat().st_size:
             fail(f"Archive copy size mismatch for {path.name}.")
     route_archive_resumes(workspace)
+    drop_identical_numbered_copies(inbox)
+    drop_identical_numbered_copies(archive_inbox)
+    drop_identical_numbered_copies(workspace / "career-archive" / "05-resumes")
     resume_report = promote_resume(workspace)
     apply_resume_suggestion(workspace)
     rebuild(workspace)
@@ -415,6 +458,11 @@ def cmd_apply(workspace: Path, answers_file: Path) -> int:
     reject_secrets(incoming)
     merged = load_answers(workspace)
     merged.update(incoming)
+    profile_path = workspace / "profile.json"
+    if profile_path.is_file() and "target_roles" not in incoming:
+        existing = json.loads(profile_path.read_text(encoding="utf-8"))
+        if "target_roles" not in merged and existing.get("target_roles"):
+            merged["target_roles"] = existing["target_roles"]
     save_answers(workspace, merged)
     if not merged.get("full_name") or not merged.get("primary_email"):
         print("ANSWERS_SAVED")
@@ -434,6 +482,8 @@ def cmd_apply(workspace: Path, answers_file: Path) -> int:
     if "password" in profile:
         fail("profile.json contains a password field.")
     print(f"PROFILE {profile['identity']['full_name']}")
+    roles = profile.get("target_roles") or []
+    print("TARGET_ROLES " + (", ".join(roles) if roles else "(none)"))
     print("ANSWERS_OK")
     return 0
 
@@ -466,6 +516,8 @@ def cmd_status(workspace: Path) -> int:
     stage = "interview" if profile.get("identity_unconfirmed") or name in {PENDING_NAME, "Pending interview"} else "ready"
     print(f"STAGE {stage}")
     print(f"NAME {name}")
+    roles = profile.get("target_roles") or []
+    print("TARGET_ROLES " + (", ".join(roles) if roles else "(none)"))
     print(f"DASHBOARD {workspace / 'dashboard' / 'index.html'}")
     print(f"VAULT_LIST {vault_path(workspace)}")
     return 0

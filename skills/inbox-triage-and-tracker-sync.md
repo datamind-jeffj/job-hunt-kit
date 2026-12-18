@@ -1,3 +1,8 @@
+---
+name: inbox-triage-and-tracker-sync
+description: Triage job mail before scanning boards or applying, then keep the fact ledger in sync with sourced inbox events.
+---
+
 # Skill: inbox triage and tracker sync
 
 Triage job mail before scanning boards or applying. A quiet inbox is what keeps the fact ledger honest.

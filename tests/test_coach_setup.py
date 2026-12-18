@@ -167,6 +167,48 @@ class CoachSetupTests(unittest.TestCase):
             resumes = list((workspace / "career-archive" / "05-resumes").glob("Camryn Delgado resume*.docx"))
             self.assertEqual(len(resumes), 1)
             self.assertFalse((workspace / "career-archive" / "00-inbox" / "Camryn Delgado resume.docx").exists())
+            from_original = run_coach(
+                ["ingest", "--workspace", str(workspace), "--source", str(resume)]
+            )
+            self.assertEqual(from_original.returncode, 0, from_original.stdout + from_original.stderr)
+            inbox_copies = list((workspace / "inbox").glob("Camryn Delgado resume*.docx"))
+            archive_copies = list((workspace / "career-archive" / "05-resumes").glob("Camryn Delgado resume*.docx"))
+            self.assertEqual([path.name for path in inbox_copies], ["Camryn Delgado resume.docx"])
+            self.assertEqual([path.name for path in archive_copies], ["Camryn Delgado resume.docx"])
+            leftover = workspace / "inbox" / "Camryn Delgado resume-2.docx"
+            leftover.write_bytes(resume.read_bytes())
+            archive_leftover = workspace / "career-archive" / "05-resumes" / "Camryn Delgado resume-2.docx"
+            archive_leftover.write_bytes(resume.read_bytes())
+            cleaned = run_coach(
+                ["ingest", "--workspace", str(workspace), "--source", str(resume)]
+            )
+            self.assertEqual(cleaned.returncode, 0, cleaned.stdout + cleaned.stderr)
+            self.assertFalse(leftover.exists())
+            self.assertFalse(archive_leftover.exists())
+            index_again = json.loads((workspace / "career-archive" / "archive-index.json").read_text(encoding="utf-8"))
+            resume_docs_again = [document for document in index_again["documents"] if document["type"] == "resume"]
+            self.assertEqual(len(resume_docs_again), 1)
+            note = workspace / "inbox" / "project-note.md"
+            note.write_text("# Shelf count\n", encoding="utf-8")
+            (workspace / "inbox" / "project-note-2.md").write_text("# Shelf count\n", encoding="utf-8")
+            notes = run_coach(
+                ["ingest", "--workspace", str(workspace), "--source", str(workspace / "inbox")]
+            )
+            self.assertEqual(notes.returncode, 0, notes.stdout + notes.stderr)
+            self.assertTrue(note.is_file())
+            self.assertFalse((workspace / "inbox" / "project-note-2.md").exists())
+            self.assertFalse((workspace / "career-archive" / "00-inbox" / "project-note-2.md").exists())
+            revised = bytearray(resume.read_bytes())
+            revised[-1] = (revised[-1] + 1) % 256
+            resume.write_bytes(bytes(revised))
+            replaced = run_coach(
+                ["ingest", "--workspace", str(workspace), "--source", str(resume)]
+            )
+            self.assertEqual(replaced.returncode, 0, replaced.stdout + replaced.stderr)
+            archive_after = sorted(
+                path.name for path in (workspace / "career-archive" / "05-resumes").glob("Camryn Delgado resume*.docx")
+            )
+            self.assertEqual(archive_after, ["Camryn Delgado resume-2.docx", "Camryn Delgado resume.docx"])
 
     def test_archetype_change_updates_dashboard_targets(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -202,6 +244,25 @@ class CoachSetupTests(unittest.TestCase):
             self.assertIn("Targeted applications submitted", page)
             self.assertIn("Alumni and warm-network touches", page)
             self.assertNotIn("Custom weekly actions", page)
+            roles = Path(tmp) / "roles.json"
+            roles.write_text(json.dumps({"target_roles": ["Junior Data Analyst"]}), encoding="utf-8")
+            saved_roles = run_coach(
+                ["apply-answers", "--workspace", str(workspace), "--answers", str(roles)]
+            )
+            self.assertEqual(saved_roles.returncode, 0, saved_roles.stdout + saved_roles.stderr)
+            later = Path(tmp) / "later.json"
+            later.write_text(json.dumps({"city": "Tampa", "state": "FL"}), encoding="utf-8")
+            kept = run_coach(
+                ["apply-answers", "--workspace", str(workspace), "--answers", str(later)]
+            )
+            self.assertEqual(kept.returncode, 0, kept.stdout + kept.stderr)
+            profile = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
+            self.assertEqual(profile["target_roles"], ["Junior Data Analyst"])
+            page = (workspace / "dashboard" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Junior Data Analyst", page)
+            status = run_coach(["status", "--workspace", str(workspace)])
+            self.assertEqual(status.returncode, 0, status.stdout + status.stderr)
+            self.assertIn("TARGET_ROLES Junior Data Analyst", status.stdout)
             prompt = (ROOT / "prompts" / "job-coach-install.md").read_text(encoding="utf-8")
             self.assertIn("apply-answers.example.json", prompt)
             self.assertIn("linkedin_url", prompt)

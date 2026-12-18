@@ -1,6 +1,6 @@
 # Onboarding questionnaire
 
-`python3 install.py` asks these questions and writes `profile.json` plus `workspace.json`. Pass `--non-interactive --config answers.json` when you already have the answers. The coach writes the same keys with `scripts/coach_setup.py apply-answers`. The accepted keys are listed in `templates/apply-answers.example.json`. The installer never stores a password. ATS logins belong in a vault. The profile file only keeps this reminder: passwords, ATS logins, and government IDs stay out of the workspace.
+`python install.py` asks these questions and writes `profile.json` plus `workspace.json`. Pass `--non-interactive --config answers.json` when you already have the answers. The coach writes the same keys with `scripts/coach_setup.py apply-answers`. The accepted keys are listed in `templates/apply-answers.example.json`. The installer never stores a password. ATS logins belong in a vault. The profile file only keeps this reminder: passwords, ATS logins, and government IDs stay out of the workspace.
 
 Core questions are always in play. Persona questions come from the chosen preset and can be skipped, rewritten, or extended in `templates/folder-presets/<archetype>.json`.
 
@@ -30,7 +30,7 @@ A folder on this computer, for example `~/Documents/JobSearch` or a synced-drive
 - The label you use for your stage (the presets do not force one)
 - Must-have skills and stretch skills
 
-If the person is unsure of target titles, do not wait for the search-setup wizard. Offer 5-8 titles drawn from their résumé plus currently active postings in their location. The first job-search list can be a generic web search or Google for jobs matching those titles. Open each posting, skip 404 or 410 pages, and show a few live examples with links. On an aggregator listing, treat the listed employer and salary with caution: the description may name a different employer. Save only titles they confirm to `target_roles`. That first search also starts setting up the job-search sites on the agent's computer so later searches can run signed in. The wizard can still run after onboarding to calibrate saved searches.
+If the person is unsure of target titles, do not wait for the search-setup wizard. Offer 5-8 titles drawn from their résumé plus currently active postings in their location. The first job-search list can be a generic web search or Google for jobs matching those titles. Open each posting, skip 404 or 410 pages, and show a few live examples with links. On an aggregator listing, treat the listed employer and salary with caution: the description may name a different employer. Save only titles they confirm to `target_roles`. If `target_roles` is still empty after this section, stay on title discovery. Do not treat the search as ready. That first search also starts setting up the job-search sites on the agent's computer so later searches can run signed in. The wizard can still run after onboarding to calibrate saved searches.
 
 ## 5. Logistics and exclusions
 

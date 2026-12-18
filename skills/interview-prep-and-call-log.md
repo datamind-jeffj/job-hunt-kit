@@ -1,3 +1,8 @@
+---
+name: interview-prep-and-call-log
+description: Build interview prep packets and call notes from archive evidence and sourced facts.
+---
+
 # Skill: interview prep and call log
 
 Prep packets and call notes stay tied to archive evidence and to sourced facts.
