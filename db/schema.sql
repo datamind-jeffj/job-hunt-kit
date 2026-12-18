@@ -606,7 +606,8 @@ SELECT
     ROUND(100.0 * s.actual_value / NULLIF(s.target_value, 0), 1) AS pct_of_target,
     s.notes
 FROM okr_weekly_snapshots s
-JOIN okr_targets t ON t.okr_id = s.okr_id;
+JOIN okr_targets t ON t.okr_id = s.okr_id
+WHERE t.active = 1;
 
 CREATE VIEW v_evidence_gaps AS
 SELECT

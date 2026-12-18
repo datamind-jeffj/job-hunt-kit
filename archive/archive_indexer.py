@@ -41,6 +41,15 @@ SKILL_TERMS = (
     "JavaScript",
     "statistics",
     "ETL",
+    "Canva",
+    "Hootsuite",
+    "Mailchimp",
+    "GA4",
+    "Photoshop",
+    "CapCut",
+    "TikTok",
+    "HubSpot",
+    "Google Analytics",
 )
 
 FOLDER_TYPES = {
@@ -124,9 +133,9 @@ def extract_claims(text: str) -> list[str]:
             continue
         if line.startswith(("-", "*")):
             add(line.lstrip("-* "))
-    lowered = text.lower()
     for term in SKILL_TERMS:
-        if term.lower() in lowered:
+        pattern = r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])"
+        if re.search(pattern, text, flags=re.IGNORECASE):
             add(f"Document mentions {term}.")
     return claims
 

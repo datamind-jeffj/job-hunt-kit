@@ -24,6 +24,8 @@ job-hunt-kit/                         examples stay fictional and public
 ├── archive/archive_indexer.py        checksums and claims; skips 90-private/
 ├── dashboard/build_dashboard.py      one static HTML file, no network assets
 ├── scripts/local_board_export.py     residential-IP or saved-page export
+├── scripts/kit_updates.py            daily check, then download and install
+├── scripts/log_issue.py              public issue draft with no personal info
 ├── rules/                            Outlook and Gmail filing starters
 └── templates/folder-presets/*.json   archetype behavior
 
@@ -71,7 +73,7 @@ A new Grok bot can do the setup. Paste `prompts/grok-bot.md` into the bot, then 
 i need a new job - download and install https://github.com/datamind-jeffj/job-hunt-kit
 ```
 
-The bot acts as the job coach. It asks once for permanent permission to save files and use the Vault. It installs Python 3.10 or newer when the PC does not have it, and it downloads the kit. You create a folder and send the path. The bot builds the tracker, copies your career files in, builds the dashboard, interviews you, and writes job-site account names to `vault-logins.md`. Passwords stay in the Vault.
+The bot acts as the job coach. It requests approval when a step needs file, Vault, mail, or calendar access. It installs Python 3.10 or newer when the PC does not have it, and it downloads the kit into `%USERPROFILE%\job-hunt-kit-app`. If the job folder already has files, the kit goes in `<job folder>\job-hunt-kit-app`. You name the job folder, or you include that path in the first message. On Windows the coach runs `python`. On macOS or Linux it runs `python3`. The bot builds the tracker, copies your career files in, builds the dashboard, interviews you, and writes job-site account names to `vault-logins.md`. Passwords stay in the Vault.
 
 On a Windows PC, the same start is one downloaded file. Git is not required:
 
@@ -80,6 +82,10 @@ https://github.com/datamind-jeffj/job-hunt-kit/raw/main/scripts/Start-JobHunt.cm
 ```
 
 Download `Start-JobHunt.cmd` and open it. It fetches `scripts/Start-JobHunt.ps1`, installs Python if needed, and prints `KIT_READY`. Then give the coach the folder path.
+
+You can personalize the job folder, the questions, and the wording. A setup bug or any other systematic kit issue goes to the public repository. Draft it with `scripts/log_issue.py`. The draft records the date and time, describes the issue, and says why it belongs in the published codebase. It includes no personal information. Open that issue on `https://github.com/datamind-jeffj/job-hunt-kit`. If the fix belongs in the kit, send it as a pull request. Do not upload the job folder.
+
+The coach checks `https://github.com/datamind-jeffj/job-hunt-kit` for published updates at setup and then at most once a day. `python3 scripts/kit_updates.py sync --kit <kit folder>` downloads a newer kit and installs it in the kit folder. The job folder stays as it is.
 
 A machine that already has Git and Python can clone the kit and run `python3 install.py`. `scripts/Install-JobHuntKit.ps1` is the sample-test installer. Its default sequence builds the fictional Casey Nguyen workspace, which is the empty-context check, and it does not set up a real search.
 
@@ -348,7 +354,7 @@ python3 dashboard/build_dashboard.py \
   --out examples/demo-recent-grad/dashboard.html
 ```
 
-Provenance on the demo database exits 0. The unit tests cover fact refusals, a raw status update that fails the 7-day audit, sync match, archive privacy, all five archetype scaffolds, search traps and fixture statuses, a self-contained dashboard, the local export helper, and a sanitization scan.
+Provenance on the demo database exits 0. The unit tests cover fact refusals, a raw status update that fails the 7-day audit, sync match, archive privacy, all five archetype scaffolds, search traps and fixture statuses, a self-contained dashboard, the local export helper, the public issue draft, the kit update check, and a sanitization scan.
 
 ## License
 

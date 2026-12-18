@@ -9,8 +9,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -121,6 +123,30 @@ def ats_parse_check(path: Path) -> dict:
     }
 
 
+def default_timezone() -> str:
+    """Use the computer's zone. Do not invent UTC when the person has not answered."""
+    local = datetime.now().astimezone().tzinfo
+    key = getattr(local, "key", None)
+    if key:
+        return str(key)
+    env = os.environ.get("TZ", "").strip()
+    if env:
+        return env
+    name = datetime.now().astimezone().tzname()
+    return name or ""
+
+
+def normalize_url(value: object) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if text.startswith("//"):
+        return "https:" + text
+    if "://" not in text:
+        return "https://" + text.lstrip("/")
+    return text
+
+
 def _value(config: dict, key: str, default=None, required: bool = False, interactive: bool = False, label: str = ""):
     if key in config and config[key] not in (None, ""):
         return config[key]
@@ -150,10 +176,10 @@ def collect_answers(config: dict, preset: dict, interactive: bool) -> dict:
         "full_name": _value(config, "full_name", required=True, interactive=interactive, label="Full name"),
         "city": _value(config, "city", "", interactive=interactive, label="City"),
         "state": _value(config, "state", "", interactive=interactive, label="State or region"),
-        "timezone": _value(config, "timezone", "UTC", interactive=interactive, label="Timezone"),
+        "timezone": _value(config, "timezone", default_timezone(), interactive=interactive, label="Timezone"),
         "phone": _value(config, "phone", "", interactive=interactive, label="Phone"),
-        "linkedin_url": _value(config, "linkedin_url", "", interactive=interactive, label="LinkedIn URL"),
-        "portfolio_url": _value(config, "portfolio_url", "", interactive=interactive, label="Portfolio or Git URL"),
+        "linkedin_url": normalize_url(_value(config, "linkedin_url", "", interactive=interactive, label="LinkedIn URL")),
+        "portfolio_url": normalize_url(_value(config, "portfolio_url", "", interactive=interactive, label="Portfolio or Git URL")),
         "primary_email": _value(
             config, "primary_email", required=True, interactive=interactive, label="Primary email"
         ),
@@ -187,6 +213,58 @@ def collect_answers(config: dict, preset: dict, interactive: bool) -> dict:
             if question["id"] not in answers["persona_answers"]:
                 answers["persona_answers"][question["id"]] = input(f"{question['prompt']}: ").strip()
     return answers
+
+
+def refresh_weekly_okr_view(conn) -> None:
+    """Existing databases keep the view created at first install. Replace it in place."""
+    schema = (ROOT / "db" / "schema.sql").read_text(encoding="utf-8")
+    start = schema.index("CREATE VIEW v_weekly_okr_progress AS")
+    end = schema.index("CREATE VIEW v_evidence_gaps AS")
+    conn.execute("DROP VIEW IF EXISTS v_weekly_okr_progress")
+    conn.executescript(schema[start:end])
+
+
+def sync_okr_targets(conn, okr_rows: list[dict]) -> None:
+    """Keep jobs.db weekly targets aligned with the profile the dashboard reads."""
+    wanted = {row["metric_key"]: row for row in okr_rows}
+    existing = {
+        row["metric_key"]: row["okr_id"]
+        for row in conn.execute("SELECT okr_id, metric_key FROM okr_targets")
+    }
+    for key, row in wanted.items():
+        values = (
+            row["objective"],
+            row["key_result"],
+            row["weekly_target"],
+            row.get("overall_target"),
+            key,
+        )
+        if key in existing:
+            conn.execute(
+                """
+                UPDATE okr_targets
+                SET objective=?, key_result=?, weekly_target=?, overall_target=?, active=1
+                WHERE metric_key = ?
+                """,
+                values,
+            )
+        else:
+            conn.execute(
+                """
+                INSERT INTO okr_targets (objective, key_result, metric_key, weekly_target, overall_target, active)
+                VALUES (?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    row["objective"],
+                    row["key_result"],
+                    key,
+                    row["weekly_target"],
+                    row.get("overall_target"),
+                ),
+            )
+    for key in existing:
+        if key not in wanted:
+            conn.execute("UPDATE okr_targets SET active = 0 WHERE metric_key = ?", (key,))
 
 
 def _okr_rows(preset: dict, config: dict) -> list[dict]:
@@ -330,22 +408,8 @@ def build_workspace(config: dict, repo_root: Path | None = None, interactive: bo
         init_database(db_path)
     conn = connect(db_path)
     try:
-        existing = conn.execute("SELECT COUNT(*) FROM okr_targets").fetchone()[0]
-        if existing == 0:
-            for row in okr_rows:
-                conn.execute(
-                    """
-                    INSERT INTO okr_targets (objective, key_result, metric_key, weekly_target, overall_target, active)
-                    VALUES (?, ?, ?, ?, ?, 1)
-                    """,
-                    (
-                        row["objective"],
-                        row["key_result"],
-                        row["metric_key"],
-                        row["weekly_target"],
-                        row.get("overall_target"),
-                    ),
-                )
+        refresh_weekly_okr_view(conn)
+        sync_okr_targets(conn, okr_rows)
         for evidence_type in preset.get("expected_evidence") or []:
             conn.execute(
                 """

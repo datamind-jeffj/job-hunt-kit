@@ -1,0 +1,28 @@
+{
+  "full_name": "Riley Chen",
+  "primary_email": "riley.chen@example.com",
+  "fallback_email": "riley.chen@example.org",
+  "city": "Boise",
+  "state": "ID",
+  "timezone": "America/Boise",
+  "phone": "208-555-0142",
+  "linkedin_url": "linkedin.example/in/riley-chen",
+  "portfolio_url": "portfolio.example/riley-chen",
+  "archetype": "recent-grad",
+  "target_roles": ["Junior Data Analyst"],
+  "career_level": "New graduate",
+  "must_have_skills": ["SQL"],
+  "stretch_skills": ["Python"],
+  "work_modes": ["hybrid"],
+  "geography": "Boise, ID hybrid, or United States remote",
+  "comp_floor": 68000,
+  "exclusions": ["unpaid"],
+  "voice": {"tone": "direct", "avoid": []},
+  "okr_targets": {"applications": 12, "networking_touches": 5, "prep_sessions": 2},
+  "third_party_email": "",
+  "third_party_label": "",
+  "launch_search_wizard": true,
+  "persona_answers": {
+    "projects": "A class notebook that counts library loans with SQL."
+  }
+}
